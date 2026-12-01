@@ -1,0 +1,26 @@
+Hi [Requester name],
+
+[JIRA ID] (Dedicated Azure Hub for Palo Alto Prisma Connectivity) is assigned to me. We'd like to start the design, so we need a few inputs from NetOps and the spoke teams. Please assign them to the right owners.
+
+What we found
+- The ticket says the IP address space and the Prisma requirements will be supplied by NetOps. Neither is available yet, so design and build are blocked.
+- The topology is HUB MCP <-> Spoke W365 <-> HUB Prisma. VNet peering is non-transitive, so W365 will not carry traffic between the two hubs. We assume no hub-to-hub path is intended.
+- The ticket does not say whether Prisma is Prisma Access or VM-Series firewalls in Azure, whether it does SNAT, or whether MCP and on-premises routes should use UDRs or gateway transit via the MCP hub.
+- CIS Benchmark 1.4 scope is marked "to be confirmed", so the applicable controls are not defined.
+
+What we need from you
+1. NetOps: the exact CIDR(s) for the Prisma hub and the date they will be available, confirmed non-overlapping with MCP, W365 and on-premises networks.
+2. NetOps: the Prisma model (Prisma Access or VM-Series) and detailed requirements: SKU, NICs/subnets, ILB, HA, ports/protocols, public IPs and licensing.
+3. NetOps: whether Prisma SNATs outbound traffic, and the next-hop (NVA IP or ILB frontend) for the default route.
+4. NetOps / Network: the exact MCP service and on-premises prefixes that must bypass the Prisma default route and use the MCP hub.
+5. NetOps / W365 team: any Microsoft/W365 endpoints that must bypass Prisma.
+6. Spoke teams: which spokes besides W365 will be onboarded, in which environments, and the flows to validate.
+7. MCP architects: confirmation of the routing approach (UDRs vs gateway transit) and that no hub-to-hub peering is intended.
+8. Security / Compliance: the CIS 1.4 controls in scope and the process for documenting exceptions.
+9. Region, environments (non-prod/prod), HA/DR expectations and target dates.
+10. Who deploys and manages the Prisma resources inside the hub (subscription/RBAC), and which IaC repo and pipeline to use.
+
+Once items 1 and 2 are available, I will start discovery of the current MCP hub and W365 spoke routing and share the HLD/LLD for review. Could we have a short call this week to walk through these points?
+
+Thanks,
+Venkatesh
