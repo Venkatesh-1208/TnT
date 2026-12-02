@@ -1,9 +1,71 @@
-  - name: inbound-allow-jump-traffic-to-application-gateway
-    priority: 203
-    direction: "Inbound"
-    access: "Allow"
-    protocol: "Tcp"
-    source_port_range: "*"
-    destination_port_range: "443"
-    source_address_prefix: "10.91.240.0/27"
-    destination_address_prefix: "10.91.61.0/24"
+
+# -------------------------------
+# Build email
+# -------------------------------
+$successful = $results | Where-Object { $_.Action -eq 'Stopped' -or $_.Action -eq 'Deallocated' }
+$pending    = $results | Where-Object { $_.Action -like '*Pending' }
+$failed     = $results | Where-Object { $_.Action -like '*Failed' }
+$subjectPrefix = "VM PowerOff ($ActionMode) — Success: {0}, Pending: {1}, Failed: {2}" -f ($successful.Count), ($pending.Count), ($failed.Count)
+$subject = "$subjectPrefix — by $ScriptAuthor"
+
+function New-TableHtml {
+  param([object[]]$Rows,[string[]]$Headers)
+  if (-not $Rows -or $Rows.Count -eq 0) { return "<p class='small'>None.</p>" }
+  $sb = New-Object System.Text.StringBuilder
+  [void]$sb.Append("<table><thead><tr>")
+  foreach ($h in $Headers) { [void]$sb.AppendFormat("<th>{0}</th>", (HtmlEncode $h)) }
+  [void]$sb.Append("</tr></thead><tbody>")
+  foreach ($r in $Rows) {
+    [void]$sb.Append("<tr>")
+    foreach ($h in $Headers) {
+      $val = $r.$h
+      [void]$sb.AppendFormat("<td>{0}</td>", (HtmlEncode $val))
+    }
+    [void]$sb.Append("</tr>")
+  }
+  [void]$sb.Append("</tbody></table>")
+  $sb.ToString()
+}
+
+$generatedUtc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+$html = @()
+$html += '<html><head><style>'
+$html += 'body { font-family: Segoe UI, Arial, sans-serif; font-size: 13px; }'
+$html += 'table { border-collapse: collapse; width: 100%; }'
+$html += 'th, td { border: 1px solid #ddd; padding: 6px; }'
+$html += 'th { background: #f4f4f4; text-align: left; }'
+$html += '.small { color:#666; font-size:12px; }'
+$html += '.section { margin-top:16px; }'
+$html += '</style></head><body>'
+$html += ("<h2>VM PowerOff ($ActionMode)</h2><p>Generated (UTC): <strong>{0}</strong><br/><span class='small'>Script creator: <strong>{1}</strong></span></p>" -f $generatedUtc, (HtmlEncode $ScriptAuthor))
+
+$summaryRows = @(
+  [pscustomobject]@{ Metric='Success';       Count=$successful.Count },
+  [pscustomobject]@{ Metric='Pending';       Count=$pending.Count },
+  [pscustomobject]@{ Metric='Failed';        Count=$failed.Count  },
+  [pscustomobject]@{ Metric='Total checked'; Count=$results.Count }
+)
+$html += "<div class='section'><h3>Summary</h3>"
+$html += (New-TableHtml -Rows $summaryRows -Headers @('Metric','Count'))
+$html += "</div>"
+
+$html += "<div class='section'><h3>Successful</h3>"
+$html += (New-TableHtml -Rows $successful -Headers @('SubscriptionName','SubscriptionId','VMName','ResourceGroup','ScheduledCET','WhenCET','Result'))
+
+$html += "<div class='section'><h3>Pending</h3>"
+$html += (New-TableHtml -Rows $pending -Headers @('SubscriptionName','SubscriptionId','VMName','ResourceGroup','ScheduledCET','WhenCET','Result'))
+
+$html += "<div class='section'><h3>Failed</h3>"
+$html += (New-TableHtml -Rows $failed -Headers @('SubscriptionName','SubscriptionId','VMName','ResourceGroup','ScheduledCET','WhenCET','Result'))
+
+$html += '</body></html>'
+$htmlBody = ($html -join [Environment]::NewLine)
+
+# Send email
+Send-AcsEmail -CommunicationEndpoint $CommunicationEndpoint `
+              -FromAddress $FromAddress `
+              -To $To `
+              -Subject $subject `
+              -HtmlBody $htmlBody
+
+Write-Output ("✅ VM PowerOff email sent to: {0}" -f ($To -join ', '))
