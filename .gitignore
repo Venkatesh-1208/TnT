@@ -1,0 +1,22 @@
+# Local Terraform working directory (provider binaries)
+**/.terraform/*
+
+# Keep lock file in version control
+!.terraform.lock.hcl
+
+# Terraform state and override files
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Sensitive variable files (keep example templates)
+*.tfvars
+!examples/*.tfvars
+*.tfvars.json

@@ -1,0 +1,120 @@
+# Default-Deny Ingress and Egress NetworkPolicy for the application namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: {{ .Values.appNamespace }}
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+# Explicit Exception 1: DNS resolution to CoreDNS in kube-system
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: {{ .Values.appNamespace }}
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+# Explicit Exception 2: Ingress from Application Gateway for Containers & intra-namespace communication
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-agc-ingress
+  namespace: {{ .Values.appNamespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: {{ .Values.application }}
+  policyTypes:
+    - Ingress
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 8080
+        - protocol: TCP
+          port: 8443
+        - protocol: TCP
+          port: 80
+        - protocol: TCP
+          port: 443
+---
+{{- if eq .Values.databaseType "PostgreSQL PaaS" }}
+# Explicit Exception 3a: Egress to PostgreSQL PaaS delegated subnet (5432)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-postgresql-egress
+  namespace: {{ .Values.appNamespace }}
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: {{ .Values.postgresqlSubnetCidr }}
+      ports:
+        - protocol: TCP
+          port: 5432
+---
+{{- end }}
+{{- if eq .Values.databaseType "Azure SQL" }}
+# Explicit Exception 3b: Egress to Azure SQL Private Endpoint subnet (1433)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-azuresql-egress
+  namespace: {{ .Values.appNamespace }}
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: {{ .Values.privateEndpointSubnetCidr }}
+      ports:
+        - protocol: TCP
+          port: 1433
+---
+{{- end }}
+{{- if .Values.allowedEgressCidrs }}
+# Explicit Exception 4: Approved external egress CIDRs
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-approved-external-egress
+  namespace: {{ .Values.appNamespace }}
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+      {{- range .Values.allowedEgressCidrs }}
+        - ipBlock:
+            cidr: {{ . }}
+      {{- end }}
+      ports:
+        - protocol: TCP
+          port: 443
+{{- end }}

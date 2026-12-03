@@ -1,0 +1,61 @@
+# Enforce Worker-Only Workload Placement (system pool has CriticalAddonsOnly taint)
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: enforce-worker-only-{{ .Values.appNamespace }}
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: "has(object.spec.nodeSelector) && object.spec.nodeSelector['nodepool'] == 'worker'"
+      message: "Application workloads must schedule exclusively on worker nodes (spec.nodeSelector['nodepool'] == 'worker')."
+    - expression: "!has(object.spec.tolerations) || !object.spec.tolerations.exists(t, t.key == 'CriticalAddonsOnly')"
+      message: "Application workloads are prohibited from tolerating system-pool CriticalAddonsOnly taints."
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: enforce-worker-only-binding-{{ .Values.appNamespace }}
+spec:
+  policyName: enforce-worker-only-{{ .Values.appNamespace }}
+  validationActions: ["Deny"]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: {{ .Values.appNamespace }}
+---
+# Enforce Stateless Kubernetes Workload Policy (No PVCs or hostPath in standard service)
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: enforce-stateless-workloads-{{ .Values.appNamespace }}
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods", "persistentvolumeclaims"]
+  validations:
+    - expression: "request.kind.kind != 'PersistentVolumeClaim'"
+      message: "PersistentVolumeClaims are prohibited under the standardized stateless platform service. Store persistent data in managed PostgreSQL PaaS or Azure SQL."
+    - expression: "!has(object.spec.volumes) || !object.spec.volumes.exists(v, has(v.hostPath) || has(v.persistentVolumeClaim))"
+      message: "hostPath and persistentVolumeClaim volumes are prohibited. Use ephemeral emptyDir or external managed databases."
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: enforce-stateless-workloads-binding-{{ .Values.appNamespace }}
+spec:
+  policyName: enforce-stateless-workloads-{{ .Values.appNamespace }}
+  validationActions: ["Deny"]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: {{ .Values.appNamespace }}

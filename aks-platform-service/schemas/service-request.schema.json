@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://platform.internal/schemas/aks-application-platform-request.schema.json",
+  "title": "Standardized Secure Azure Kubernetes Application Platform Service Request",
+  "description": "Service Catalogue request schema capturing mandatory application context, environment, GitOps repository, DNS, workload size, service level, and external database option.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "application",
+    "environment",
+    "git_repository",
+    "dns_name",
+    "workload_size",
+    "service_level",
+    "database",
+    "application_owner_email"
+  ],
+  "properties": {
+    "application": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,19}$",
+      "description": "Mandatory application name or identifier (2-20 lowercase chars, alphanumeric and hyphens)."
+    },
+    "environment": {
+      "type": "string",
+      "enum": ["dev", "test", "acc", "prod"],
+      "description": "Mandatory environment classification mapped to central Argo CD."
+    },
+    "git_repository": {
+      "type": "string",
+      "pattern": "^(https://|ssh://git@|git@)[a-zA-Z0-9._-]+[:/][a-zA-Z0-9._/-]+(\\.git)?$",
+      "description": "Mandatory authorized Git repository URL for GitOps deployments."
+    },
+    "gitops_target_revision": {
+      "type": "string",
+      "default": "HEAD",
+      "description": "Git branch, tag, or commit tracked by Argo CD."
+    },
+    "gitops_path": {
+      "type": "string",
+      "default": "deploy",
+      "description": "Path inside the repository containing Kubernetes manifests."
+    },
+    "dns_name": {
+      "type": "string",
+      "pattern": "^([a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+      "description": "DNS name required for accessing the application (can be temporary)."
+    },
+    "workload_size": {
+      "type": "string",
+      "enum": ["Small", "Medium", "Big"],
+      "description": "Small (2x 4vCPU/8GB), Medium (3x 8vCPU/16GB), Big (3x 16vCPU/32GB). System pool is always 2 nodes."
+    },
+    "service_level": {
+      "type": "string",
+      "enum": ["Bronze", "Silver", "Gold"],
+      "description": "Bronze/Silver: DB RPO <= 24h, Service RTO <= 4h; Gold: DB RPO <= 15m, Service RTO <= 4h."
+    },
+    "database": {
+      "type": "string",
+      "enum": ["None", "PostgreSQL PaaS", "Azure SQL"],
+      "description": "External managed database option. Persistent in-cluster data is prohibited."
+    },
+    "application_owner_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Contact email of the accountable application owner."
+    },
+    "cost_center": {
+      "type": "string",
+      "default": "platform-shared",
+      "description": "Billing cost center identifier."
+    },
+    "stateless_acknowledgement": {
+      "type": "boolean",
+      "const": true,
+      "description": "Confirmation that Kubernetes workloads are stateless and persistent data resides outside AKS."
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "title": "AKS Application Platform - ${application} (${environment})",
+  "uid": "platform-${app_env_slug}",
+  "tags": ["aks", "platform", "${application}", "${environment}"],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "id": 1,
+      "title": "AKS Node CPU & Memory Capacity (${app_env_slug})",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "queryType": "AzureMonitor",
+          "azureMonitor": {
+            "resourceUri": "${aks_id}",
+            "metricName": "node_cpu_usage_percentage"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Application Gateway for Containers & WAF Actions",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "queryType": "AzureLogAnalytics",
+          "azureLogAnalytics": {
+            "query": "AGCRequestLog | where _ResourceId =~ '${alb_id}' | summarize Requests=count() by bin(TimeGenerated, 5m), Action"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Database Health & Backup Telemetry (${database_type})",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "queryType": "AzureLogAnalytics",
+          "azureLogAnalytics": {
+            "query": "AzureDiagnostics | where ResourceGroup =~ 'rg-aks-${app_env_slug}' | summarize Events=count() by Category"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Kubernetes Backup & Argo CD Sync Status",
+      "type": "table",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "queryType": "AzureLogAnalytics",
+          "azureLogAnalytics": {
+            "query": "AzureActivity | where ResourceGroup =~ 'rg-aks-${app_env_slug}' | project TimeGenerated, OperationNameValue, ActivityStatusValue, Caller"
+          }
+        }
+      ]
+    }
+  ]
+}

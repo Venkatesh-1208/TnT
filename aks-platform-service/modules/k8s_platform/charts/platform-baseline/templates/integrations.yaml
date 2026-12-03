@@ -1,0 +1,71 @@
+apiVersion: external-secrets.io/v1beta1
+kind: ClusterSecretStore
+metadata:
+  name: azure-keyvault-{{ .Values.application }}-{{ .Values.environment }}
+spec:
+  provider:
+    azurekv:
+      authType: WorkloadIdentity
+      vaultUrl: {{ .Values.keyVaultUri }}
+      serviceAccountRef:
+        name: external-secrets-sa
+        namespace: external-secrets
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: platform-acme-issuer
+spec:
+  acme:
+    email: {{ .Values.certManagerAcmeEmail }}
+    server: {{ .Values.certManagerAcmeServer }}
+    privateKeySecretRef:
+      name: platform-acme-account-key
+    solvers:
+      - http01:
+          gatewayHTTPRoute:
+            parentRefs:
+              - name: agc-gateway
+                namespace: {{ .Values.appNamespace }}
+                kind: Gateway
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: agc-gateway
+  namespace: {{ .Values.appNamespace }}
+  annotations:
+    alb.networking.azure.io/alb-id: {{ .Values.albId }}
+    cert-manager.io/cluster-issuer: platform-acme-issuer
+spec:
+  gatewayClassName: azure-alb-external
+  listeners:
+    - name: https-listener
+      port: 443
+      protocol: HTTPS
+      hostname: {{ .Values.dnsName }}
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            group: ""
+            name: {{ .Values.application }}-tls-cert
+      allowedRoutes:
+        namespaces:
+          from: Same
+  addresses:
+    - type: alb.networking.azure.io/alb-frontend
+      value: {{ .Values.albFrontendName }}
+---
+apiVersion: alb.networking.azure.io/v1
+kind: WebApplicationFirewallPolicy
+metadata:
+  name: agc-waf-binding
+  namespace: {{ .Values.appNamespace }}
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: agc-gateway
+  webApplicationFirewall:
+    id: {{ .Values.albId }}/securityPolicies/{{ .Values.wafSecurityPolicyName }}
