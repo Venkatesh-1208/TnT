@@ -1,3 +1,19 @@
+
+I reviewed the DFS Namespace feature and have a few things to flag.
+
+First, we need to validate how non-synced service accounts get access to Azure Files with only NTFS as the boundary. I'd suggest a short PoC spike before committing to the design.
+
+Second, we need a decision on the hosting model for the namespace servers, and clarity on who handles the in-guest DFS configuration, since Terraform doesn't cover that.
+
+Third, I need to confirm connectivity from the workload subscription to alfa.local, which will need WSP involved.
+
+Finally, Q1 2027 looks tight because the SLA, chargeback and Topdesk processes depend on other teams. I'd also suggest splitting this into Epics.
+
+Ask: can we set up a short session with Architecture and WSP this week?"
+
+
+
+
 Feature Description
 As: Application workload teams within MCP
 I want: a standardized DFS Namespace building block that can be deployed within my application workload and is managed by MCP
