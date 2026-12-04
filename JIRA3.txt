@@ -1,1 +1,765 @@
-Paster here
+Controlled Application Team Access to Infrastructure-as-Code Repositories
+
+Feature Description
+
+As an authorized application team member, I want controlled access to the infrastructure-as-code repository for my application, so that I can read the infrastructure code, create a branch, commit infrastructure changes, and create a pull request while complying with MCP governance, TenneT change management, security scanning, and Azure DevOps controls.
+
+Application infrastructure code currently resides within a single Azure DevOps project. A structured repository-level access model must be introduced so that application teams receive access only to the infrastructure repository associated with their application.
+
+Access must be requested through Omada and provisioned through a structured and automated access model.
+
+Application team members are contributors only. They may:
+
+Read and clone the authorized repository.
+
+Create a working branch.
+
+Commit and push infrastructure code to that branch.
+
+Create a pull request.
+
+Application team members may not:
+
+Approve pull requests.
+
+Modify Azure DevOps access rights.
+
+Modify or administer pipelines.
+
+Modify branch or repository security policies.
+
+Push directly to protected branches.
+
+Bypass required validation controls.
+
+The MCP RUN Team is the only team permitted to approve pull requests.
+
+This feature applies only to application infrastructure code using a monorepository structure, where the application infrastructure resides in a single Git repository. The repository may contain infrastructure for one or multiple environments.
+
+Business Value
+
+This feature enables controlled self-service infrastructure contribution by application teams while retaining operational governance and approval with MCP.
+
+It reduces reliance on MCP teams to implement every application infrastructure change while maintaining separation of duties, access governance, security validation, change traceability, and controlled approval.
+
+The intended governance chain is:
+
+Omada Access → Repository Authorization → Approved TOPdesk Request → Branch → Pull Request → Automated Validation → Checkov → MCP RUN Approval → Merge
+
+Expected Benefits
+
+Application teams can inspect the infrastructure code associated with their application.
+
+Application teams can implement infrastructure changes themselves.
+
+Repository-level permissions limit access to authorized application infrastructure.
+
+Omada provides a standardized mechanism for requesting repository access.
+
+MCP RUN retains exclusive approval authority.
+
+TOPdesk provides change authorization and traceability.
+
+Checkov provides automated security validation of infrastructure-as-code changes.
+
+Approval reset ensures RUN approval applies to the latest code revision.
+
+Standard branch naming improves change traceability.
+
+Application teams cannot alter the controls used to govern their own changes.
+
+Standard contribution guidance provides all application teams with the same working method.
+
+Key Characteristics
+
+Characteristic
+
+Description
+
+Controlled self-service
+
+Authorized application teams can implement infrastructure changes.
+
+Repository isolation
+
+Access is limited to explicitly authorized repositories.
+
+Least privilege
+
+Application team members receive contributor capabilities without administrative rights.
+
+RUN-controlled approval
+
+MCP RUN is the only team authorized to approve pull requests.
+
+Security validation
+
+Checkov scanning is mandatory for every pull request.
+
+Change traceability
+
+Every pull request references the applicable TOPdesk/ServiceNow ID.
+
+Single-use change request
+
+A change request can be associated with only one pull request.
+
+Approval integrity
+
+Approvals are reset whenever new commits are added.
+
+Standard branching
+
+Application teams follow documented branch naming requirements.
+
+Standard guidance
+
+A contribution guide must define the complete workflow and expected behavior.
+
+Risk reduction
+
+Contributors cannot change pipelines, permissions, branch policies, or other governance controls.
+
+Dependencies
+
+The feature depends on:
+
+MCP Platform Team for Azure DevOps configuration, standards, pipelines, and technical controls.
+
+MCP RUN Team for pull request review and approval.
+
+Omada/IAM Team for repository access request and lifecycle management.
+
+TOPdesk Team for ticket integration and ticket lifecycle.
+
+Service Managers for alignment with established TenneT change processes.
+
+Application Teams for implementing compliant infrastructure changes.
+
+Checkov for automated infrastructure-as-code security scanning.
+
+Non-Functional Requirements
+
+Repository access must follow least-privilege principles.
+
+Authorization must be repository-specific.
+
+Access provisioning and deprovisioning must be structured and auditable.
+
+Omada must be used as the access-request mechanism.
+
+Application team members must not be able to modify their own permissions.
+
+Application team members must not be able to modify pipelines used for infrastructure validation or deployment.
+
+Application team members must not be able to modify required branch or pull request policies.
+
+Direct pushes to protected branches must be prohibited.
+
+Checkov must execute as a mandatory pull request validation.
+
+Approvals must be reset when new commits are added.
+
+Access to one repository must not automatically grant access to other repositories.
+
+The contribution process must be documented in application-team guidance.
+
+The documented process must be sufficiently detailed for an authorized application team member to perform the contribution workflow without requiring undocumented permissions or steps.
+
+Stakeholders
+
+Application Teams
+
+MCP RUN Team
+
+MCP Platform Team
+
+Omada/IAM Team
+
+TOPdesk Team
+
+Service Managers
+
+TenneT stakeholders
+
+Security/IAM stakeholders
+
+Acceptance Criteria
+
+Repository access can be requested through Omada.
+
+Approved access provides access only to the authorized application infrastructure repository.
+
+An authorized application team member can create a branch.
+
+An authorized application team member can commit and push infrastructure code to their branch.
+
+An authorized application team member can create a pull request.
+
+Application team members cannot approve pull requests.
+
+Only MCP RUN can provide the required pull request approval.
+
+Checkov executes against every pull request.
+
+A pull request cannot meet its merge requirements when mandatory Checkov validation fails.
+
+Existing approvals are reset when a new commit is added.
+
+Every pull request contains the required TOPdesk/ServiceNow ID.
+
+One TOPdesk/ServiceNow request cannot authorize multiple pull requests.
+
+When a pull request is abandoned, the corresponding ticket is cancelled.
+
+Application team members cannot modify Azure DevOps access rights.
+
+Application team members cannot modify protected pipelines.
+
+Application team members cannot push directly to protected branches.
+
+Application team members receive documented guidance describing the complete contribution workflow.
+
+Notes / Additional Context
+
+Requests sent from TOPdesk to MCP are considered approved requests. MCP therefore assumes that the requested type of change has already been approved by TenneT.
+
+MCP RUN reviews and approves the actual technical implementation through the pull request. MCP RUN does not repeat the underlying TenneT authorization of the requested type of change.
+
+Four separate controls apply:
+
+Omada determines whether a user is authorized to contribute to a particular application infrastructure repository.
+
+TOPdesk/ServiceNow provides authorization and traceability for the requested infrastructure change.
+
+Checkov validates the infrastructure code against the applicable security policies.
+
+MCP RUN reviews and approves the technical implementation.
+
+Repository access alone is therefore not authorization to execute arbitrary infrastructure changes.
+
+Expected Service Overview
+
+Application team member requests repository access through Omada.
+
+Access follows the defined Omada approval process.
+
+Approved access is automatically provisioned to the appropriate Azure DevOps repository security structure.
+
+The application team member receives the defined contributor permissions.
+
+MCP receives an approved TOPdesk request for the infrastructure change.
+
+The contributor creates a working branch following the documented branch naming standard.
+
+The contributor implements the requested infrastructure change.
+
+The contributor commits and pushes the change to the working branch.
+
+The contributor creates a pull request.
+
+The pull request references the applicable TOPdesk/ServiceNow ID.
+
+Automated pull request validations execute.
+
+Checkov security scanning executes and is validated.
+
+MCP RUN reviews the pull request.
+
+Only MCP RUN may provide the required approval.
+
+If a new commit is added, previous approvals are reset.
+
+MCP RUN reviews the updated code and provides new approval where appropriate.
+
+The pull request can proceed through the controlled merge process only when all mandatory policies have been satisfied.
+
+If the pull request is abandoned, the corresponding TOPdesk/ServiceNow ticket is cancelled.
+
+Requirements
+
+Functional Requirements
+
+FR-01 – Repository-specific access
+Application team members must receive access only to explicitly authorized application infrastructure repositories.
+
+FR-02 – Omada access request
+Access must be requested through Omada.
+
+FR-03 – Automated provisioning
+Approved access must be provisioned through a structured and automated process.
+
+FR-04 – Contributor capabilities
+Authorized application team members must be able to read the repository, create branches, commit and push code to working branches, and create pull requests.
+
+FR-05 – Protected branches
+Application team members must not be able to directly modify protected branches.
+
+FR-06 – MCP RUN approval
+MCP RUN must be the only team authorized to provide the mandatory pull request approval.
+
+FR-07 – Checkov validation
+Every pull request must execute mandatory Checkov security validation.
+
+FR-08 – Approval reset
+Existing pull request approvals must automatically reset when new commits are added.
+
+FR-09 – Change reference
+Every pull request must reference its corresponding TOPdesk/ServiceNow ID.
+
+FR-10 – Single-use request
+A TOPdesk/ServiceNow request must be associated with no more than one pull request.
+
+FR-11 – Abandoned pull request
+When a pull request is abandoned, its corresponding ticket must be cancelled.
+
+FR-12 – Branch naming
+Application infrastructure branches must follow a standardized naming convention.
+
+FR-13 – Pipeline protection
+Application team members must not have permission to modify protected Azure DevOps pipelines.
+
+FR-14 – Access protection
+Application team members must not have permission to administer Azure DevOps access rights.
+
+FR-15 – Governance protection
+Application team members must not be able to modify or bypass the branch and pull request controls governing their contributions.
+
+FR-16 – Monorepository eligibility
+The contribution model applies only where application infrastructure is maintained within one Git repository. The repository may contain one or multiple environments.
+
+FR-17 – Application Team Guidance
+A standardized contribution guide must be created and maintained for application team members using this feature.
+
+The guidance must, at minimum, explain:
+
+How Azure DevOps repository access is requested through Omada.
+
+Which repository permissions are granted.
+
+What application team members are and are not permitted to do.
+
+How to clone and read the authorized repository.
+
+How to create a correctly named working branch.
+
+The required branch naming convention.
+
+How to commit and push changes.
+
+How to create a pull request.
+
+Where and how to provide the TOPdesk/ServiceNow ID.
+
+The one-ticket-to-one-pull-request requirement.
+
+Which automated validations execute.
+
+How Checkov results must be handled.
+
+That only MCP RUN can approve the pull request.
+
+That approvals are reset following new commits.
+
+What happens when a pull request is abandoned.
+
+That application team members cannot modify pipelines, access rights, or governance policies.
+
+Where support should be requested when the documented process cannot be followed.
+
+Scope
+
+In Scope
+
+Application infrastructure-as-code.
+
+Repository-level Azure DevOps access.
+
+Omada access requests.
+
+Automated access provisioning and deprovisioning.
+
+Contributor permissions.
+
+Branch creation.
+
+Git commits and pushes.
+
+Pull request creation.
+
+Standard branch naming.
+
+MCP RUN approval.
+
+Checkov validation.
+
+Approval reset.
+
+TOPdesk/ServiceNow traceability.
+
+Single-use ticket control.
+
+Abandoned-PR ticket cancellation.
+
+Application-team contributor guidance.
+
+Monorepositories supporting one or multiple environments.
+
+Out of Scope
+
+Application source code.
+
+Project-wide Azure DevOps contributor access.
+
+Infrastructure belonging to other applications.
+
+Application-team PR approval.
+
+Pipeline administration by application teams.
+
+Azure DevOps access administration by application teams.
+
+Branch-policy administration by application teams.
+
+Direct modifications of protected branches.
+
+Multi-repository application infrastructure models.
+
+Redesign of the TenneT TOPdesk approval process.
+
+Direct Azure resource permissions for application team members.
+
+Expected Deliverables
+
+Deliverable
+
+Completion Evidence
+
+Repository access model
+
+Documented mapping between application repositories, Omada entitlements, and Azure DevOps permissions.
+
+Omada workflow
+
+Approved and revoked access is correctly reflected in repository permissions.
+
+Contributor permission model
+
+User can read, branch, commit, push, and create a PR but cannot perform administrative operations.
+
+Protected branch configuration
+
+Direct contributor pushes to protected branches are rejected.
+
+MCP RUN approval policy
+
+Only MCP RUN can provide mandatory approval.
+
+Checkov validation
+
+Checkov executes as a required PR validation.
+
+Approval reset
+
+Approval is automatically invalidated following a new commit.
+
+Branch naming standard
+
+A documented and approved branch naming convention is available.
+
+Change-ID validation
+
+PR contains its TOPdesk/ServiceNow ID.
+
+Single-use validation
+
+One request cannot be used to authorize multiple PRs.
+
+Abandoned-PR integration
+
+Abandoning a PR results in cancellation of the corresponding ticket.
+
+Application Team Contribution Guide
+
+Published guidance covers the complete workflow from requesting access through merge or abandonment.
+
+Operational guidance
+
+Administration, troubleshooting, and exception handling are documented.
+
+Stakeholders and Responsibilities
+
+Stakeholder
+
+Responsibility
+
+Application Team
+
+Request access, follow the contribution guidance, create a branch, implement the change, push commits, provide the ticket ID, resolve validation findings, and create the PR.
+
+MCP RUN Team
+
+Review changes and act as the sole pull request approval authority.
+
+MCP Platform Team
+
+Maintain repository standards, technical controls, pipelines, validation, and contributor guidance.
+
+Omada/IAM Team
+
+Manage access requests, provisioning, deprovisioning, and access lifecycle.
+
+TOPdesk Team
+
+Support ticket integration and ticket lifecycle.
+
+Service Managers
+
+Ensure alignment with the applicable change process.
+
+TenneT
+
+Provide the approved change request before implementation reaches MCP.
+
+Acceptance Criteria
+
+AC-01 – Contributor Access
+
+Given an application team member has approved Omada access,
+When repository access is provisioned,
+Then the user can read the authorized repository, create a branch, commit and push code, and create a pull request.
+
+AC-02 – Repository Isolation
+
+Given a user is authorized for one application repository,
+When accessing the Azure DevOps project,
+Then that entitlement does not provide contributor rights to unrelated repositories.
+
+AC-03 – MCP RUN Approval
+
+Given an application infrastructure pull request,
+When mandatory approval is required,
+Then only an authorized MCP RUN member can satisfy that approval.
+
+AC-04 – Checkov Validation
+
+Given a pull request is created or updated,
+When PR validation executes,
+Then Checkov executes and a failing mandatory validation prevents the pull request from satisfying its merge requirements.
+
+AC-05 – Approval Reset
+
+Given MCP RUN has approved a pull request,
+When another commit is pushed,
+Then the existing approval is automatically reset.
+
+AC-06 – Ticket Traceability
+
+Given an application infrastructure pull request is created,
+When it enters the review process,
+Then it contains its corresponding TOPdesk/ServiceNow ID.
+
+AC-07 – Single-use Ticket
+
+Given a ticket is already associated with a pull request,
+When another pull request attempts to use the same ticket,
+Then that pull request cannot satisfy the required change control.
+
+AC-08 – Abandoned Pull Request
+
+Given a pull request has a corresponding ticket,
+When the pull request is abandoned,
+Then the corresponding ticket is cancelled.
+
+AC-09 – Governance Protection
+
+Given an application team member has contributor access,
+When they attempt to modify protected pipelines, branch policies, or Azure DevOps access rights,
+Then the operation is denied.
+
+AC-10 – Application Team Guidance
+
+Given an authorized application team member is onboarding to the contribution model,
+When they follow the published contribution guidance,
+Then they can complete the documented process from Omada access request through branch creation, commit, pull request, Checkov validation, and MCP RUN review without relying on undocumented procedures.
+
+AC-11 – Guidance Restrictions
+
+Given an application team member reads the contribution guidance,
+Then the guidance clearly identifies prohibited actions, including modifying pipelines, Azure DevOps access rights, protected branch policies, and approving infrastructure pull requests.
+
+AC-12 – Guidance Lifecycle
+
+Given a material change is made to the contribution workflow, branch naming, required PR information, Checkov validation, or approval process,
+Then the application-team guidance must be updated to reflect the applicable process.
+
+
+
+Dependencies and Constraints
+
+Dependencies
+
+Omada entitlement model.
+
+Azure DevOps repository permissions.
+
+Azure DevOps branch policies.
+
+MCP RUN reviewer configuration.
+
+Checkov PR integration.
+
+TOPdesk/ServiceNow integration.
+
+Existing MCP infrastructure pipelines.
+
+Published location for the Application Infrastructure Contribution Guide.
+
+Constraints
+
+Application teams are contributors, not administrators.
+
+MCP RUN is the sole required PR approver.
+
+Checkov scanning is mandatory.
+
+New commits invalidate previous approvals.
+
+One approved request maps to one PR.
+
+An abandoned PR results in ticket cancellation.
+
+Application teams cannot modify pipelines, access rights, or governance policies.
+
+The model is limited to application infrastructure monorepositories.
+
+Risks and Mitigations
+
+Risk
+
+Mitigation
+
+Contributors receive excessive access
+
+Repository-scoped Omada authorization.
+
+Contributors escalate their own access
+
+Deny Azure DevOps security administration capabilities.
+
+Validation controls are modified
+
+Prevent contributors from altering protected pipelines and policies.
+
+Insecure infrastructure changes are proposed
+
+Mandatory Checkov validation.
+
+Approved code changes before merge
+
+Reset approval following new commits.
+
+Change ticket is reused
+
+Enforce one ticket per PR.
+
+Abandoned work leaves an active ticket
+
+Cancel ticket following PR abandonment.
+
+Different application teams use different contribution processes
+
+Publish and maintain one standard Application Infrastructure Contribution Guide.
+
+Users misunderstand their permissions
+
+Guidance explicitly documents permitted and prohibited actions.
+
+Branch naming becomes inconsistent
+
+Define branch naming requirements within the standard guidance.
+
+Success Measures
+
+Repository access can be requested through Omada.
+
+Authorized contributors can read, branch, commit, push, and create PRs.
+
+Contributors cannot modify administrative controls.
+
+Contributors cannot directly change protected branches.
+
+Every PR executes mandatory Checkov validation.
+
+Only MCP RUN can provide mandatory approval.
+
+New commits invalidate existing approval.
+
+Every PR is traceable to exactly one TOPdesk/ServiceNow request.
+
+Abandoned PRs result in corresponding ticket cancellation.
+
+A standardized Application Infrastructure Contribution Guide is available to application teams.
+
+The documented procedure reflects the actual implemented contribution workflow.
+
+Assumptions
+
+TOPdesk requests received by MCP have already been approved by TenneT for the requested type of change.
+
+MCP RUN approval concerns the technical implementation of the approved request.
+
+Existing infrastructure pipelines remain responsible for applicable infrastructure validation and deployment.
+
+Repository access through Omada does not itself authorize an infrastructure change.
+
+Checkov policy configuration and applicable security thresholds are maintained under MCP governance.
+
+Deliverables
+
+Repository-level Azure DevOps access model.
+
+Omada repository entitlement model.
+
+Automated provisioning and deprovisioning.
+
+Application-team contributor permission profile.
+
+MCP RUN mandatory reviewer configuration.
+
+Protected branch configuration.
+
+Standard branch naming policy.
+
+Pull request template.
+
+Checkov pull-request validation.
+
+Approval reset policy.
+
+TOPdesk/ServiceNow ID validation.
+
+Single-use ticket validation.
+
+Abandoned-PR ticket cancellation.
+
+Pipeline and permission protection.
+
+Application Infrastructure Contribution Guide for application teams.
+
+MCP RUN operational guidance.
+
+End-to-end validation of the complete contribution workflow.
+
+Open Questions
+
+What exact standardized branch naming convention must be used?
+
+How will one-ticket-to-one-PR validation be technically enforced?
+
+Where will the Application Infrastructure Contribution Guide be published and who is responsible for maintaining it?
+
+When will a team be allowed to get access?
+
+Where is this service a part of?
+
