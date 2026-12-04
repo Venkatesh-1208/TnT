@@ -1,1 +1,487 @@
-Paste here
+Feature Description
+
+As an Azure Platform and Security Engineering organization, I want to create a single governed CIS Level 1 security baseline and deploy it against the Platform environment in Audit mode, so that we can identify compliance gaps, validate the correctness and applicability of the baseline, and establish a reliable foundation for subsequent remediation and enforcement.
+
+The feature covers Phase 1: Build Combined Baseline and Phase 2: Platform Audit of the transition plan.
+
+Business Value
+
+This feature establishes a standardized and governed security baseline for the Azure platform while avoiding immediate disruption to existing services.
+
+It creates a controlled transition from the current baseline to a combined Level 1 baseline incorporating:
+
+CIS Microsoft Azure Foundations Benchmark v6.0.0 (Attachment CIS Azure 6.0.json)
+
+CIS Microsoft Azure Compute Services Benchmark v2.0
+
+CIS AKS Benchmark v2.0
+
+CIS Microsoft Azure Database Services Benchmark v2.0
+
+The audit-first approach provides evidence of the impact of the new baseline before preventive controls are introduced. It also produces the remediation backlog needed for later remediation, IaC module updates, and enforcement phases.
+
+Expected Benefits
+
+One governed Level 1 baseline instead of separate or overlapping CIS control sets.
+
+Traceability between implemented controls and the originating CIS benchmark recommendations.
+
+Identification and removal of duplicate or overlapping controls.
+
+Clear mapping between CIS recommendations and Azure Policy capabilities.
+
+Identification of security controls that cannot be implemented through Azure Policy.
+
+Visibility into the compliance posture of the existing Platform.
+
+Early detection of incorrect policies, false positives, applicability issues, and architectural exceptions.
+
+A prioritized Platform remediation backlog based on actual compliance findings.
+
+Reduced risk before progressing the baseline to Landing Zones and eventual enforcement.
+
+Key Characteristics
+
+Time Criticality
+
+Medium
+
+This feature is foundational for the remaining transition phases. Landing Zone assessment, IaC module remediation, Platform remediation, and enforcement depend on having a validated baseline.
+
+No specific delivery date is defined in the source plan.
+
+Risk Reduction
+
+High
+
+The feature deliberately introduces the baseline using Audit/AuditIfNotExists effects. This allows the organization to understand compliance impact without immediately preventing or modifying deployments.
+
+The Phase 1 exit criterion specifically requires that the combined baseline can be assigned without introducing preventive controls.
+
+Dependencies
+
+The following capabilities or team types are expected to be involved:
+
+Azure Platform Engineering
+
+Cloud Security / Security Architecture
+
+Azure Policy management
+
+IaC / module engineering
+
+Platform Operations / RUN
+
+Platform service owners for AKS, compute, databases, networking, and monitoring
+
+Specific organizational team names and ownership are not defined in the source and should therefore be confirmed during refinement.
+
+Non-Functional Requirements
+
+Traceability
+Every baseline control must retain traceability to its originating CIS benchmark and recommendation ID.
+
+Repeatability
+The baseline must be deployable through Azure Policy and/or Infrastructure as Code where applicable.
+
+Non-disruptive introduction
+Initial deployment must not introduce preventive enforcement.
+
+Auditability
+Compliance results must be available for analysis and classification.
+
+Maintainability
+Duplicate and overlapping controls must be consolidated to avoid conflicting implementations.
+
+Applicability
+Controls must identify the Azure services or resource types to which they apply.
+
+Exception awareness
+Controls that cannot technically or architecturally apply must be identifiable during the GAP assessment.
+
+Stakeholders
+
+Expected stakeholder groups are:
+
+Platform Product Owner
+
+Platform Engineering
+
+Security Architecture
+
+Platform Operations
+
+IaC / module maintainers
+
+Platform service owners
+
+Named stakeholders are not specified in the transition plan.
+
+Acceptance Criteria
+
+A combined CIS Level 1 baseline exists covering all four benchmarks defined in the transition plan.
+
+Duplicate and overlapping controls have been identified and consolidated.
+
+Each control has traceability to its source benchmark and CIS recommendation ID.
+
+Azure Policy mappings have been defined where technically possible.
+
+Controls requiring implementation outside Azure Policy have been identified.
+
+Applicability has been established by Azure service.
+
+The complete baseline can be deployed using Audit/AuditIfNotExists without introducing preventive controls.
+
+The baseline has been assigned to the Platform environment.
+
+Compliance results have been collected for the Platform.
+
+Every identified non-compliant result has been reviewed and classified.
+
+A prioritized Platform remediation backlog has been produced.
+
+The assessment provides sufficient evidence that the baseline itself is valid before progressing to the Landing Zone Audit.
+
+Notes / Additional Context
+
+This feature intentionally stops before remediation and enforcement.
+
+The sequence is important:
+
+Build baseline → Deploy to Platform in Audit → Analyze GAP → Validate baseline
+
+The baseline should not progress directly from definition to enforcement. The Platform environment acts as the first validation scope before the same baseline is applied to the Landing Zone hierarchy.
+
+Expected Service Overview
+
+The resulting capability provides a governed security-baseline mechanism for assessing Azure Platform resources against applicable CIS Level 1 recommendations.
+
+The baseline combines controls covering Azure foundations, compute services, AKS, and database services. Azure Policy is the preferred evaluation mechanism where appropriate, while controls that require configuration or validation outside Azure Policy remain explicitly documented.
+
+Requirements
+
+Phase 1: Combined Baseline
+
+The implementation must:
+
+Include applicable Level 1 controls from the four defined CIS benchmarks.
+
+Consolidate duplicated and overlapping recommendations.
+
+Maintain CIS benchmark and recommendation-ID traceability.
+
+Map recommendations to Azure Policy where possible.
+
+Document controls that require configuration outside Azure Policy.
+
+Define applicability by Azure service.
+
+Initially use Audit/AuditIfNotExists where applicable.
+
+Avoid preventive controls during the initial deployment.
+
+Phase 2: Platform Audit
+
+The combined baseline must first be assessed against the Platform environment.
+
+The target areas include:
+
+Management
+
+Connectivity
+
+Shared services
+
+Central monitoring and logging
+
+Platform-managed compute
+
+Platform AKS
+
+Platform-managed databases
+
+Every non-compliant result must be analyzed and classified as one of:
+
+Genuine configuration gap
+
+Policy/configuration issue
+
+False positive
+
+Not applicable
+
+Architectural exception
+
+Remediation required
+
+Scope
+
+In Scope
+
+Phase 1
+
+CIS Level 1 controls only.
+
+CIS Microsoft Azure Foundations Benchmark v6.0.0.
+
+CIS Microsoft Azure Compute Services Benchmark.
+
+CIS AKS Benchmark.
+
+CIS Microsoft Azure Database Services Benchmark.
+
+Control consolidation.
+
+Azure Policy mapping.
+
+Identification of controls outside Azure Policy.
+
+Service applicability.
+
+Audit-mode implementation.
+
+CIS recommendation traceability.
+
+Phase 2
+
+Assignment of the complete baseline to the Platform environment.
+
+Audit/AuditIfNotExists evaluation.
+
+Platform compliance-data collection.
+
+GAP analysis.
+
+Finding classification.
+
+Prioritization of findings.
+
+Creation of a Platform remediation backlog.
+
+Validation of the baseline itself.
+
+Out of Scope
+
+The following activities belong to subsequent phases and are therefore outside this feature:
+
+Landing Zone Audit.
+
+Landing Zone GAP assessment.
+
+Updating IaC modules to compliant defaults.
+
+Validation of updated IaC modules.
+
+Platform remediation.
+
+Platform enforcement.
+
+Landing Zone remediation.
+
+Landing Zone enforcement.
+
+Level 2 CIS controls.
+
+Expected Deliverables
+
+Deliverable
+
+Completion Evidence
+
+Combined CIS Level 1 control catalogue
+
+Applicable controls from all four benchmarks are represented and duplicates have been consolidated
+
+CIS traceability mapping
+
+Every control identifies its benchmark and recommendation ID
+
+Azure Policy mapping
+
+Applicable controls identify the policy/policy implementation used for evaluation
+
+Non-Policy control register
+
+Controls requiring configuration or validation outside Azure Policy are documented
+
+Service applicability matrix
+
+Controls identify applicable Azure services/resource types
+
+Deployable baseline
+
+Baseline can be assigned without preventive effects
+
+Platform baseline assignment
+
+Combined baseline is active against the Platform in Audit mode
+
+Platform compliance assessment
+
+Compliance results are available for the Platform scope
+
+GAP classification
+
+Non-compliant findings have been evaluated and classified
+
+Platform remediation backlog
+
+Actionable findings are prioritized for subsequent remediation
+
+Baseline validation outcome
+
+Evidence demonstrates whether policies, applicability, and evaluation logic are sufficiently reliable to progress
+
+Stakeholders and Responsibilities
+
+Stakeholder
+
+Expected Responsibility
+
+Platform Product Owner
+
+Feature prioritization and acceptance
+
+Security Architecture
+
+Interpretation and applicability of CIS controls
+
+Platform Engineering
+
+Baseline implementation and Platform deployment, Policy definitions, initiatives, assignments, and evaluation
+
+Platform Operations
+
+Validation of operational impact and findings
+
+Service owners
+
+Validation of service-specific findings
+
+IaC / Module maintainers
+
+Input into findings caused by current module defaults
+
+Assumption: These responsibilities are proposed based on the work required. The source plan does not assign named organizational owners.
+
+Dependencies and Constraints
+
+Dependencies
+
+Availability of the applicable CIS benchmark content.
+
+Existing Azure Policy and IaC governance mechanisms.
+
+Access to Platform compliance results.
+
+Subject-matter expertise for Azure platform services.
+
+Ability to determine applicability for controls that cannot be evaluated purely through Azure Policy.
+
+Constraints
+
+Scope is limited to Level 1.
+
+Initial deployment must remain non-preventive.
+
+CIS recommendation are only followed where Azure policies are present
+
+The baseline must cover four different CIS benchmark domains while avoiding duplicated evaluation logic.
+
+Risks and Mitigations
+
+Risk
+
+Mitigation
+
+Duplicate controls create inconsistent results
+
+Consolidate overlapping controls during Phase 1
+
+Azure Policy implementation does not accurately represent the CIS recommendation
+
+Maintain CIS recommendation traceability and validate findings during Phase 2
+
+False positives create an unnecessarily large remediation backlog
+
+Explicitly classify false positives during GAP analysis
+
+Policies are applied to resources where they are not applicable
+
+Define service applicability and classify Not Applicable findings
+
+Architectural decisions appear as compliance failures
+
+Identify and classify architectural exceptions
+
+A new baseline unexpectedly affects Platform operation
+
+Keep initial assignments in Audit/AuditIfNotExists
+
+Baseline defects are propagated to Landing Zones
+
+Make Platform validation an exit gate before Landing Zone assignment
+
+Success Measures
+
+The feature is considered successful when:
+
+One governed CIS Level 1 baseline covers the four intended CIS benchmark domains.
+
+Applicable controls have benchmark and recommendation-ID traceability.
+
+Policies can be deployed to the Platform without preventive enforcement.
+
+Platform compliance data can be reliably produced.
+
+Platform findings have been reviewed and classified.
+
+False positives and policy/configuration issues have been distinguished from genuine security gaps.
+
+Remediation-required findings have been prioritized.
+
+The resulting Platform remediation backlog is suitable as input to later remediation phases.
+
+The baseline is considered sufficiently validated to progress to the Landing Zone Audit.
+
+Assumptions
+
+The feature covers Phase 1 and Phase 2 only.
+
+Level 2 CIS recommendations are not part of this feature.
+
+Existing Platform resources will not be remediated as part of Phase 2; remediation is addressed by Phase 5.
+
+Findings caused by IaC/module defaults may be recorded in the backlog, but module changes are handled in Phase 4.
+
+Azure Policy is the primary compliance evaluation mechanism where technically appropriate.
+
+Exact organizational ownership and approval responsibilities will be established during refinement.
+
+Deliverables
+
+Combined CIS Level 1 baseline
+
+CIS control and recommendation traceability matrix
+
+Azure Policy mapping
+
+Non-Azure-Policy control register
+
+Azure service applicability mapping
+
+Deployable Audit-mode policy initiative/baseline
+
+Platform baseline assignment
+
+Platform compliance assessment
+
+Classified GAP analysis
+
+Prioritized Platform remediation backlog
+
+Baseline validation / Phase 2 exit assessment
+
+
+
