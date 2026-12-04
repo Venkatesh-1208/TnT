@@ -1,1 +1,144 @@
-paste here
+Feature Description
+As: Application workload teams within MCP
+I want: a standardized DFS Namespace building block that can be deployed within my application workload and is managed by MCP
+So that: my application and users get a stable, managed file service path without building and operating their own solution, backed by a clear service agreement and SLA with MCP.
+
+Business Value
+Application teams that need DFS currently have no standardized, supported option within MCP. A central DFS solution within the platform is not the desired direction, because it creates shared dependencies across workloads and puts application-specific data in the platform. Offering DFS Namespaces as a reusable building block deployed inside the application workload keeps ownership and isolation at workload level. MCP remains responsible for management and operations under a defined service agreement.
+
+Expected Benefits
+
+Standardized and supported DFS Namespace solution for application workloads
+
+Stable logical file paths, independent of the underlying storage
+
+Workload isolation; no shared central DFS dependency
+
+Support for both synced (KA) and non-synced AD identities (SA, service accounts)
+
+Clear responsibilities and agreed service levels between application teams and MCP
+
+Transparent costs through chargeback to the application team
+
+Key Characteristics
+
+Time Criticality
+High
+Required in Q1 2027 to provide application teams with a standardized, managed DFS solution within MCP.
+
+Risk Reduction
+
+Prevents application teams from building unmanaged, non-standard DFS solutions
+
+Avoids a central single point of failure across multiple workloads
+
+Enforces MCP security, RBAC and identity standards for file access
+
+Establishes a governed access model for non-synced AD identities
+
+Establishes clear operational ownership and support through a service agreement
+
+Dependencies
+
+MCP RUN Team
+
+WSP Team (AD - alfa.local domain join and DFS Namespace integration)
+
+IAM Team (Entra groups and data-plane role assignments via Omada)
+
+Finance / Chargeback owners
+
+Topdesk Team
+
+Architecture Stakeholders
+
+Service Manager (Joost)
+
+Non-Functional Requirements
+
+The building block shall be deployed within the application workload subscription, not as a central platform component.
+
+The building block shall consist of domain-based DFS Namespaces with Azure File Shares as folder targets.
+
+The building block shall be delivered as version-controlled IaC, deployable repeatably across workloads and independent of the pipeline technology used to deploy it.
+
+The solution shall be managed and operated by MCP, including the namespace servers, monitoring, patching, backup and incident handling.
+
+Service levels (availability, support hours, response and resolution times, RPO/RTO) shall be defined in a service agreement between MCP and the application team.
+
+Access shall be supported for both synced AD identities (KA) and non-synced AD identities (SA, service accounts):
+
+Synced identities receive share-level access via Azure RBAC in line with ADR-001.
+
+Non-synced identities receive access via the default share-level permission, with NTFS permissions as the access boundary.
+
+Control-plane access remains CA-only; KA and SA accounts never receive control-plane roles.
+
+RBAC access shall be granted to Entra groups through the Omada-governed request process, never to individual accounts.
+
+Connectivity shall be private only; no public endpoints.
+
+Azure resources shall be charged back to the application team, and the MCP management/service fee shall be charged to the application team.
+
+Documentation, ownership and operational procedures shall be established and maintained.
+
+Stakeholders
+
+Application workload teams
+
+MCP RUN Team
+
+WSP Team (AD)
+
+IAM Team
+
+Finance / Chargeback owners
+
+Topdesk Team
+
+Service Manager (Joost)
+
+Architecture Stakeholders
+
+Acceptance Criteria
+
+Building Block
+
+The DFS Namespace building block is designed, approved by Architecture and available as reusable IaC.
+
+The building block can be deployed within an application workload subscription.
+
+Namespace servers are domain-joined to alfa.local and Azure File Shares are configured as folder targets.
+
+Access is validated for both synced (KA) and non-synced (SA, service account) AD identities.
+
+Private connectivity and DNS resolution are implemented according to MCP standards.
+
+Monitoring, backup and patching are configured as part of the deployment.
+
+Governance
+
+ADR-001 is updated and approved to cover default share-level permissions for non-synced AD identities.
+
+The NTFS permission model and its management process are defined and documented.
+
+Service Definition
+
+The DFS Namespace service is defined and documented, and available in the service catalogue.
+
+A service agreement with SLA, including the responsibility split between MCP and the application team, is defined and approved.
+
+The chargeback model for resources and the management/service fee is defined and approved.
+
+Request, change and incident processes for the service are set up in Topdesk.
+
+General
+
+The building block has been deployed successfully for at least one application workload.
+
+Documentation is completed and published.
+
+Stakeholder sign-off is obtained.
+
+Notes / Additional Context
+This feature delivers DFS Namespaces as an application-level building block deployed within the workload, not as a central DFS solution within the MCP platform. MCP manages the deployed building block under a service agreement with the application team, and the application team pays for both the resources and the management/service fee. DFS Replication is out of scope for now. Deployment for additional workloads beyond the first may be planned through separate Features, Epics or Stories.
