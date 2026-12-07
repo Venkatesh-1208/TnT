@@ -1,0 +1,48 @@
+Good morning everyone, quick update from my side on the CIS Level 1 Baseline JIRA feature so we can finalize the scope, action plan, and estimate today.
+
+I've reviewed the full ticket, the 8-phase transition plan, and CIS Azure 6.0.json. Out of 127 controls in Foundations v6.0, 74 are Level 1 and in scope—and since Compute, AKS, and Database controls moved out of Foundations v6.0, we need the other three benchmark files to complete the baseline. Also, we've confirmed Terraform as our IaC framework for Policy-as-Code.
+
+On our Phase-wise Deployment Strategy: Our overall transition plan has 8 phases, and this JIRA covers Phase 1 and Phase 2 only—remediation and Landing Zones are out of scope for now.
+
+In Phase 1, we build and validate the combined Policy Initiative in a Sandbox scope strictly in Audit / AuditIfNotExists mode.
+In Phase 2, we deploy that same Audit-only baseline to the Platform Management Group first, collect 24-hour compliance data, and run GAP triage.
+Why Audit-first on Platform? It gives us zero blast radius on live workloads, lets us catch policy bugs—like the 3 mismatched Policy IDs I already spotted in the v6.0 JSON—and feeds accurate findings into Phase 4 to update our central Terraform modules before we ever touch Landing Zones or turn on Deny enforcement in Phases 6 and 8.
+
+On the Action Plan & Estimate: I've broken this into 10 tasks totaling 21 person-days—roughly 4 to 5 weeks elapsed (2 to 3 sprints):
+
+Phase 1 (11 days / 5 tasks): Parse and consolidate all 4 benchmarks, build the CIS traceability and service applicability matrices, validate Azure Built-in Policy IDs and document the Non-Policy register, author the Audit-only Terraform Initiative, and run a Sandbox dry-run.
+Phase 2 (10 days / 5 tasks): Assign to Platform in Audit mode, trigger and collect 24-hour compliance data via Resource Graph, conduct GAP triage workshops with Ops, Security, and Service Owners, create the prioritized Platform remediation backlog, and get Phase 2 sign-off.
+(We should keep a 3 to 5 day buffer in case the remaining three benchmarks are PDFs instead of JSON.)
+
+4 Quick Confirmations Needed Before I Start Task 1:
+
+Share the benchmark files for Compute v2.0, AKS v2.0, and Database v2.0.
+Confirm if we're using Azure Built-in policies only (logging gaps in the Non-Policy register) or allowing custom policies.
+Share our Sandbox and Platform Management Group IDs and confirm the Terraform remote backend / pipeline.
+Right after this call, I'll run a quick Resource Graph check to confirm if Azure Policy Add-on is enabled on Platform AKS clusters and whether Databricks is in Platform or Landing Zone scope—plus we need the named Security and Service Owners for Phase 2 triage.
+
+If we can align on these items for 10 minutes right after standup, I'll log the 10 JIRA tasks and kick off Phase 1 today itself. Thanks everyone!"
+
+
+Hi team, quick update from my side on the Controlled Application Team Access to IaC Repositories JIRA ticket.
+
+I went through the complete requirements and acceptance criteria, and I have already prepared the initial code and documentation scaffolding for this. Basically, we have four parts to implement here:
+
+First, repo-level RBAC and branch policies in Azure DevOps using Terraform — so app teams get contributor access only to their specific repo, and only MCP RUN can approve the PRs, with approvals resetting on new commits.
+Second, a locked PR validation pipeline in the platform repo for Checkov scanning and branch naming checks, so no one can bypass or edit the pipeline.
+Third, an Azure Function integration with TOPdesk to validate the ticket ID, enforce the one-ticket-to-one-PR rule, and automatically cancel the ticket if a PR is abandoned.
+And fourth, the Application Team Contribution Guide and RUN runbook.
+
+All the draft code, unit tests, and docs are already pushed to the repository for review.
+
+Regarding timelines, the hands-on DevOps effort comes to around 4.5 to 6.5 weeks (roughly 22 to 32 man-days), and considering dependencies with the Omada IAM and TOPdesk teams, we can target end-to-end delivery in around 3 sprints.
+
+Before we start deploying into the live environment, we just need clarity on three points from the stakeholders:
+
+Whether we are integrating with TOPdesk or ServiceNow — since the ticket mentions both — and getting the API credentials for it.
+Finalizing the exact branch naming convention.
+Aligning with the Omada team on creating the repo-specific Entra ID groups and deciding where to publish the final contributor guide.
+
+Once we get confirmation on these open points, we are good to go ahead with the pilot setup. That's it from my side, thanks!"
+
+
