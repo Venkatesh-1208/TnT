@@ -1,209 +1,470 @@
+Introduce a Dedicated Azure Hub for Palo Alto Prisma Connectivity
+
+Feature Description
+
+As an MCP platform and network operations organization,
+I want a new dedicated Azure hub that provides the network foundation required for Palo Alto Prisma functionality, with clear separation of responsibilities between NetOps and MCP,
+so that selected application spokes can use Prisma as their default traffic path while retaining connectivity to MCP platform services and on-premises environments through the existing MCP hub.
+
+The Palo Alto Prisma service and its requirements are managed and provided by the NetOps team. The generic Azure hub infrastructure, connectivity, peering, and routing configuration are managed by the MCP team.
+
+The new hub must use dedicated IP address space supplied by NetOps. Availability of this address space is a prerequisite for implementation.
+
+So the Topology will be:
+
+HUB MCP <-> Spoke W365 <-> HUB Prisma
+
+
+
+Business Value
+
+This feature introduces a standardized and governed integration pattern for Palo Alto Prisma into the MCP Azure network architecture. It enables selected workloads to consume NetOps-managed Prisma functionality without changing the default connectivity model for all MCP spokes.
+
+The solution also maintains access to existing MCP shared services and on-premises connectivity while establishing clear ownership boundaries between MCP and NetOps.
+
+Expected Benefits
+
+Enables Palo Alto Prisma functionality for specifically selected Azure spokes.
+
+Maintains the existing MCP hub as the connectivity path toward MCP services and on-premises environments.
+
+Avoids changing the default MCP spoke connectivity model.
+
+Establishes clear ownership between MCP and NetOps.
+
+Provides a reusable pattern for onboarding additional Prisma-enabled spokes.
+
+Allows security/network functionality provided through Prisma to evolve independently from the generic MCP hub.
+
+Ensures that the new hub is implemented according to the applicable CIS Microsoft Azure Foundations Benchmark 1.4 requirements.
+
+Key Characteristics
+
+Characteristic
+
 Description
-TenneT is designing the production Windows 365 Cloud PC platform and preparing the migration from Azure Virtual Desktop (AVD), with Microsoft Dev Box workloads expected to follow later.
 
-Following the architecture/network workshop with Patrick.Koevoets@tennet.eu, Vishal.Sahasrabuddhe@tennet.eu, Erik-Jan.Kas@tennet.eu, Rob.te.Boekhorst@tennet.eu and Dana, the overall network direction has now been agreed.
+Time Criticality
 
-Windows 365 Hub, ownership and support model
+Implementation depends on NetOps providing suitable Azure IP address space and Prisma requirements.
 
+Risk Reduction
 
+Routing must explicitly preserve connectivity to existing MCP services and on-premises environments.
 
-Following the architecture workshop, the agreed network direction is to introduce a dedicated Windows 365 Hub.
+Security
 
-NetOps will reserve a dedicated /19 IP address block for Windows 365.
+Selected spokes use the Prisma firewall path as their default route.
 
-Windows 365 Cloud PC spoke VNets will connect to the Windows 365 Hub.
+Isolation
 
-The Windows 365 Hub will connect to the existing MCP Hub.
+The Prisma hub connectivity is additional connectivity and does not replace the standard MCP hub peering model.
 
-The MCP Hub remains the connectivity path toward ExpressRoute and corporate/on-premises resources.
+Governance
 
-Internet egress requiring web filtering will use Palo Alto Prisma Access.
+MCP owns the generic Azure hub, routing and connectivity components; NetOps owns the Prisma service and its requirements.
 
-Required Microsoft endpoints will use the agreed connectivity path for Windows 365, Microsoft 365, Entra ID, Intune, Defender, Teams and related Microsoft services.
+Compliance
 
-Windows 365 Hub scope
+The new MCP-managed Azure hub must comply with the applicable controls from CIS Benchmark 1.4.
 
-MCP will build and manage the Azure network layer required for the Windows 365 Hub, including:
+Dependencies
 
-Windows 365 Hub VNet and required subnets
+NetOps Team
 
-Address space allocated from the reserved /19 
+Provide the required IP address space.
 
-Connectivity/peering between the Windows 365 Hub and Windows 365 spoke VNets
+Provide the requirements for the Palo Alto Prisma firewall/service.
 
-Connectivity/peering between the Windows 365 Hub and MCP Hub
+Manage the Prisma service.
 
-Route tables and UDRs
+Validate Prisma-specific connectivity and security requirements.
 
-NSGs and required Azure network controls
+MCP Team
 
-Azure Firewall/NVA components where required
+Design and deploy the generic Azure hub.
 
-VPN Gateway and gateway subnet where required
+Configure hub and spoke connectivity.
 
-Azure-side configuration for Prisma Access connectivity
+Configure the required routing.
 
-Network monitoring and operational support
+Establish the additional peering to selected spokes.
 
-Target connectivity
+Maintain connectivity toward MCP services and on-premises environments through the existing MCP hub.
 
-Windows 365 Spoke VNets
+Implement CIS Benchmark 1.4 requirements applicable to the MCP-managed Azure components.
 
-Each Windows 365 spoke VNet will be deployed in a dedicated Azure subscription. The spoke contains the network/subnet used by Windows 365 to attach the Cloud PC network interfaces through the Azure Network Connection (ANC). The ANC references the Azure subscription, resource group, VNet and subnet used during Cloud PC provisioning. [learn.microsoft.com], [learn.microsoft.com]
+Application / Spoke Teams
 
-Each spoke subscription should contain:
+Identify spokes requiring Prisma connectivity.
 
-Dedicated Windows 365 spoke VNet (adress space from the /19 block once available) 
+Participate in connectivity and application validation where required.
 
-Dedicated Cloud PC subnet(s)
+Non-Functional Requirements
 
-Resource group required for the Windows 365 ANC
+The new Azure hub must comply with applicable requirements from CIS Microsoft Azure Foundations Benchmark 1.4.
 
-Peering/connectivity from the spoke VNet to the Windows 365 Hub
+The solution must not change the standard/default MCP spoke peering model for spokes that do not require Prisma.
 
-NSG and routing configuration required by the agreed network design
+Routing must be deterministic and prevent unintended routing loops between the Prisma hub and existing MCP hub.
 
-Address space allocated from the reserved Windows 365 /19once available
+Connectivity to MCP platform services must remain available to Prisma-enabled spokes.
 
-Windows 365 service permissions
+Connectivity to on-premises destinations must remain available through the existing MCP hub.
 
-For each ANC, Windows 365 requires the following Azure permissions:
+The configuration must clearly separate MCP-managed and NetOps-managed components.
 
-Reader on the Azure subscription
+Routing and peering configuration must be implementable using the existing MCP infrastructure delivery and governance model.
 
-Windows 365 Network Interface Contributor on the ANC resource group
+Stakeholders
 
-Windows 365 Network User on the VNet
+MCP Team
 
-These permissions allow the Windows 365 service to create/manage the Cloud PC network interfaces and attach them to the selected VNet. 
+NetOps Team
 
-For creation of the first ANC in a subscription, the account performing the setup needs sufficient Azure permissions to establish these role assignments. Microsoft documents Subscription Owner or User Access Administrator for the first ANC; subsequent ANC creation can operate with Subscription Reader when the required Windows 365 service roles are already configured. for more info on RBAC and requirement Create Azure network connections for Windows 365 | Microsoft Learn
+Application / Spoke Teams
 
-L3 access
+MCP service stakeholders
 
-L3 should receive only the permissions required to perform the Windows 365 provisioning activities.
+Security and compliance stakeholders
 
-For the Windows 365 side, L3 requires an appropriate Windows 365/Intune RBAC role that permits management of:
+Acceptance Criteria
 
-Azure Network Connections
+A dedicated Azure hub for the Palo Alto Prisma integration has been deployed.
 
-Provisioning policies
+The hub uses IP address space formally provided by NetOps.
 
-Cloud PC provisioning activities
+The generic hub infrastructure and routing are under MCP management.
 
-Microsoft's built-in Cloud PC Administrator role includes ANC configuration and Cloud PC provisioning. Where this provides broader access than required, a scoped/custom Intune RBAC role should be used instead. [learn.microsoft.com]
+The Palo Alto Prisma service remains under NetOps management.
 
-L3 does not require broad Azure administration of the spoke subscription for normal Cloud PC provisioning once the ANC and network components have been established. 
+At least one designated spoke can be connected through the additional Prisma peering model without modifying connectivity for unrelated spokes.
 
-MCP deliverable per spoke subscription: MCP will provide the Azure network foundation required for Windows 365, including the spoke VNet, Cloud PC subnet(s), resource group, NSGs, routing/UDRs, connectivity to the Windows 365 Hub, and the Azure RBAC assignments required for the Windows 365 service. Once the network foundation and required permissions are available, Accenture/L3 will configure the ANC and Windows 365 provisioning policy.
+The designated spoke uses the Prisma firewall path for default-routed traffic.
 
-Ownership
+Specific routes allow the designated spoke to reach MCP services through the existing MCP hub.
 
-MCP: Build and support the spoke subscription network layer, including VNet, subnet, peering, routing and required Azure networking configuration.
+Specific routes allow the designated spoke to reach on-premises destinations through the existing MCP hub.
 
-Accenture/L3: Configure and operate the Windows 365 ANC/provisioning policy and perform Cloud PC provisioning activities.
+Routing tests demonstrate that the design does not introduce routing loops or unintended asymmetric routing.
 
-Windows 365 service: Create and manage Cloud PC vNICs using the dedicated Windows 365 Azure roles.
+Applicable CIS Benchmark 1.4 controls for the MCP-managed Azure hub have been assessed and implemented, with exceptions documented where applicable.
 
-MCP: Remains responsible for network-related incidents escalated through L3.
+Prisma-specific requirements supplied by NetOps have been incorporated into the final implementation.
 
-This maintains the agreed separation of responsibility: MCP owns the Azure network layer; Accenture/L3 operates the Windows 365 provisioning layer.
+The routing, ownership boundaries, dependencies and operational responsibilities are documented.
 
-Traffic flows
+Notes / Additional Context
 
-Corporate/private traffic
+The Prisma connectivity is intentionally an additional connectivity option for selected spokes. It is not intended to become the default peering architecture for all MCP-managed Azure spokes.
 
-Cloud PC → W365 Spoke → W365 Hub → MCP Hub → ExpressRoute → Corporate resourcesNL/DE
+A selected spoke therefore has two logical connectivity requirements:
 
-Internet traffic
+Default traffic path toward the Prisma firewall.
 
-Cloud PC → W365 Spoke → W365 Hub → Site-to-Site connection → Prisma Access → Internet
+Explicit routes for MCP services and on-premises networks through the existing MCP hub.
 
-Microsoft service traffic
+Detailed Prisma firewall requirements are outside the initial MCP definition because these requirements must be supplied by NetOps.
 
-Required Windows 365 and Microsoft service endpoints will use the agreed optimized connectivity path using default Microsoft Tags.
+Expected Service Overview
 
-Prisma Access connectivity
+The expected logical connectivity model is:
 
-The site-to-site connection between the Windows 365 Hub and Prisma Access will be planned and implemented jointly by MCP and NetOps.
+Selected Application Spoke
 
-MCP responsibility
+Additional connectivity/peering to the new Prisma hub.
 
-Azure-side connectivity
+Default route points toward the Prisma firewall path.
 
-Routing and UDRs
+Specific MCP network prefixes are routed toward the existing MCP hub.
 
-VPN Gateway/NVA/firewall components where required
+Specific on-premises prefixes are routed toward the existing MCP hub.
 
-Azure-side configuration and operational support
+New Prisma Hub
 
-NetOps responsibility
+Generic Azure hub components managed by MCP.
 
-Palo Alto Prisma Access configuration
+Provides the Azure network foundation required for the Prisma service.
 
-Prisma-side site-to-site configuration
+Hosts or connects to the NetOps-managed Prisma functionality.
 
-Prisma routing/security policies
+Uses dedicated IP address space supplied by NetOps.
 
-Ongoing management and maintenance of the Prisma Access portal
+Existing MCP Hub
 
-MCP and NetOps will work together during implementation and troubleshooting where an issue crosses the Azure/Prisma boundary.
+Continues providing connectivity toward:
 
-Operational ownership
+MCP shared/platform services.
 
-Area
+Existing MCP network services.
 
-Owner
+On-premises environments.
 
-Windows 365 service
+Requirements
 
-Accenture
+Functional Requirements
 
-Cloud PC provisioning and configuration
+Create a dedicated Azure hub capable of supporting the NetOps-defined Palo Alto Prisma requirements.
 
-Accenture
+Configure additional connectivity between the Prisma hub and specifically selected spokes.
 
-Intune / Cloud PC management
+Do not make Prisma-hub peering the default connectivity model for MCP spokes.
 
-Accenture
+Configure the default traffic path of Prisma-enabled spokes toward the Prisma firewall.
 
-Windows 365 Azure network layer
+Configure explicit routes for MCP services through the existing MCP hub.
 
-MCP
+Configure explicit routes for on-premises networks through the existing MCP hub.
 
-Windows 365 Hub and spoke network connectivity
+Preserve existing connectivity for spokes not participating in the Prisma solution.
 
-MCP
+Ensure routing between the Prisma hub, selected spokes and MCP hub is deterministic.
 
-Routing, UDRs and Azure network components
+Security and Compliance Requirements
 
-MCP
+MCP-managed Azure resources must be assessed against CIS Benchmark 1.4.
 
-MCP Hub / ExpressRoute connectivity
+Applicable CIS controls must be implemented or an exception/deviation documented.
 
-MCP
+Prisma-specific security controls and requirements must be supplied and owned by NetOps.
 
-Prisma Access platform and portal
+Network access should be restricted to the connectivity required by the agreed architecture.
 
-NetOps
+Scope
 
-Prisma-side configuration
+In Scope
 
-NetOps
+Design of the new Azure hub.
 
-Site-to-site implementation
+Deployment of the generic Azure hub components.
 
-MCP + NetOps jointly
+IP addressing based on address space supplied by NetOps.
 
+Integration points required for the Prisma service.
 
+Additional peering/connectivity for selected spokes.
 
-Scope boundary: 
+Route tables and routing required for Prisma-enabled spokes.
 
-MCP is responsible for building, operating and supporting the Azure network layer for Windows 365. This includes the dedicated Windows 365 Hub, the network foundation within each Windows 365 spoke subscription, connectivity between the spokes and Windows 365 Hub, connectivity between the Windows 365 Hub and MCP Hub, routing/UDRs, and the Azure side of the Prisma Access connection.
+Default routing toward Prisma.
 
-Accenture is responsible for the Windows 365 service layer, including Intune, Azure Network Connections, provisioning policies and Cloud PC lifecycle activities. NetOps owns and maintains Palo Alto Prisma Access. The site-to-site connectivity between the Windows 365 Hub and Prisma Access will be implemented jointly by MCP and NetOps.
+Explicit routing toward MCP services.
 
-Operational support follows the existing AVD model: End User → PowerDesk/L1 → L2/L3 → MCP for network-related incidents, with MCP engaging NetOps when the issue is related to Prisma Access
+Explicit routing toward on-premises via the existing MCP hub.
 
+Validation of routing and connectivity.
 
+CIS Benchmark 1.4 assessment for the MCP-managed Azure hub components.
+
+Documentation of ownership and operational boundaries.
+
+Out of Scope
+
+Unless subsequently agreed:
+
+Management of the Palo Alto Prisma service by MCP.
+
+Definition of Prisma-specific firewall requirements.
+
+Migration of every existing MCP spoke to the Prisma hub.
+
+Replacement of the existing MCP hub.
+
+Replacement of existing MCP-to-on-premises connectivity.
+
+Changes to spokes that do not require Prisma connectivity.
+
+Expected Deliverables
+
+Deliverable
+
+Completion Evidence
+
+Hub Architecture
+
+Approved architecture showing Prisma hub, existing MCP hub, spokes, routing and ownership boundaries.
+
+IP Addressing Design
+
+Address plan based on IP space supplied by NetOps.
+
+Azure Hub Deployment
+
+MCP-managed Azure hub successfully deployed.
+
+Prisma Integration
+
+Required integration points are available according to NetOps requirements.
+
+Spoke Connectivity
+
+Selected spokes have the additional connectivity to the Prisma hub.
+
+Routing Configuration
+
+Default, MCP-service and on-premises routing is implemented and verified.
+
+Connectivity Testing
+
+Test evidence demonstrates expected traffic paths.
+
+CIS Compliance Assessment
+
+Applicable CIS Benchmark 1.4 controls and any deviations are documented.
+
+Operational Documentation
+
+Ownership, responsibilities and operational boundaries between MCP and NetOps are documented.
+
+Stakeholders and Responsibilities
+
+Stakeholder
+
+Responsibility
+
+MCP Team
+
+Generic Azure hub architecture, deployment, peering and routing.
+
+NetOps Team
+
+Prisma service, Prisma requirements and provision of required IP address space.
+
+Application / Spoke Teams
+
+Identify required Prisma-enabled spokes and validate application connectivity.
+
+Security / Compliance
+
+Review applicable CIS controls and documented exceptions where required.
+
+Acceptance Criteria
+
+Given NetOps has supplied an approved IP range, when the new hub is deployed, then the deployment uses the allocated IP space without overlap with connected MCP or on-premises networks.
+
+Given a spoke has been designated for Prisma connectivity, when the additional connectivity is configured, then that spoke can communicate with the Prisma hub.
+
+Given a Prisma-enabled spoke, when traffic matches its default route, then the traffic is directed toward the Prisma firewall path.
+
+Given traffic from a Prisma-enabled spoke is destined for an MCP service prefix, when routing is evaluated, then the traffic is routed through the existing MCP hub rather than through the default Prisma path.
+
+Given traffic from a Prisma-enabled spoke is destined for an on-premises prefix, when routing is evaluated, then the traffic is routed through the existing MCP hub.
+
+Given a standard spoke that has not been selected for Prisma, when the feature is introduced, then its existing MCP connectivity and routing remain unchanged.
+
+Given the completed routing configuration, when defined connectivity scenarios are tested, then no routing loops are observed and the expected next hop is confirmed for each route category.
+
+Given the completed MCP-managed hub, when the CIS Benchmark 1.4 assessment is performed, then applicable controls are demonstrably implemented or deviations are explicitly documented and handled through the relevant governance process.
+
+Dependencies and Constraints
+
+IP Address Space: Delivery is blocked until suitable IP address space is provided by NetOps.
+
+Prisma Requirements: Detailed implementation depends on Prisma requirements being supplied by NetOps.
+
+Address Overlap: Supplied address space must not conflict with the MCP network, selected spokes or reachable on-premises networks.
+
+Existing MCP Hub: Connectivity toward MCP services and on-premises continues to depend on the current MCP hub.
+
+Routing: More-specific routes toward MCP/on-premises must take precedence over the Prisma default route.
+
+Compliance: Applicable CIS Benchmark 1.4 requirements must be incorporated into the Azure hub implementation.
+
+Risks and Mitigations
+
+Risk
+
+Mitigation
+
+NetOps IP space is unavailable or overlaps existing networks
+
+Make validated IP allocation a prerequisite before implementation.
+
+Prisma requirements arrive after hub design starts
+
+Establish an agreed requirements handover from NetOps before finalizing the detailed design.
+
+Routing loops between Prisma and MCP hubs
+
+Document traffic flows and validate effective routes/next hops before production adoption.
+
+Asymmetric traffic paths
+
+Test forward and return paths for Prisma, MCP service and on-premises traffic.
+
+Existing spokes are unintentionally affected
+
+Apply Prisma connectivity only to explicitly selected spokes.
+
+Ownership becomes unclear during incidents
+
+Document MCP/NetOps responsibilities and integration boundaries.
+
+CIS requirements cannot be applied to a component
+
+Document applicability and exceptions rather than treating the entire benchmark as universally applicable.
+
+Success Measures
+
+New Azure hub deployed using NetOps-provided IP space.
+
+Selected spokes successfully connected using the additional Prisma connectivity model.
+
+Default traffic from selected spokes follows the Prisma path.
+
+MCP service traffic follows the existing MCP hub path.
+
+On-premises traffic follows the existing MCP hub path.
+
+Existing non-Prisma spokes remain unaffected.
+
+No unresolved routing loops or asymmetric-routing issues remain after validation.
+
+Applicable CIS Benchmark 1.4 controls are implemented or formally documented as exceptions.
+
+MCP and NetOps operational ownership is documented.
+
+Assumptions
+
+The existing MCP hub remains the authoritative connectivity path for MCP services and on-premises destinations.
+
+NetOps will supply conflict-free IP address space appropriate for the new hub.
+
+NetOps will provide the detailed Prisma firewall/service requirements before the detailed design is finalized.
+
+Only explicitly selected spokes will receive the additional Prisma connectivity.
+
+The term CIS Benchmark 1.4 refers to the CIS benchmark applicable to the Azure environment; exact benchmark scope and control applicability should be confirmed during design.
+
+Deliverables
+
+Approved high-level and detailed network design.
+
+IP addressing plan.
+
+Generic Azure Prisma hub.
+
+Additional connectivity for selected spokes.
+
+Route tables and routing configuration.
+
+Prisma integration according to NetOps-supplied requirements.
+
+Connectivity and routing test results.
+
+CIS Benchmark 1.4 compliance assessment/evidence.
+
+MCP/NetOps responsibility model.
+
+Operational and troubleshooting documentation.
+
+Open Questions
+
+What exact IP address space will NetOps allocate to the new Prisma hub?
+
+What are the detailed Palo Alto Prisma connectivity and firewall requirements that NetOps will provide?
+
+Which exact MCP and on-premises prefixes must bypass the Prisma default route and use the existing MCP hub?
+
+How should route propagation and return routing between the Prisma hub and existing MCP hub be implemented and validated, particularly to prevent asymmetric routing?
 
