@@ -1,0 +1,209 @@
+Description
+TenneT is designing the production Windows 365 Cloud PC platform and preparing the migration from Azure Virtual Desktop (AVD), with Microsoft Dev Box workloads expected to follow later.
+
+Following the architecture/network workshop with Patrick.Koevoets@tennet.eu, Vishal.Sahasrabuddhe@tennet.eu, Erik-Jan.Kas@tennet.eu, Rob.te.Boekhorst@tennet.eu and Dana, the overall network direction has now been agreed.
+
+Windows 365 Hub, ownership and support model
+
+
+
+Following the architecture workshop, the agreed network direction is to introduce a dedicated Windows 365 Hub.
+
+NetOps will reserve a dedicated /19 IP address block for Windows 365.
+
+Windows 365 Cloud PC spoke VNets will connect to the Windows 365 Hub.
+
+The Windows 365 Hub will connect to the existing MCP Hub.
+
+The MCP Hub remains the connectivity path toward ExpressRoute and corporate/on-premises resources.
+
+Internet egress requiring web filtering will use Palo Alto Prisma Access.
+
+Required Microsoft endpoints will use the agreed connectivity path for Windows 365, Microsoft 365, Entra ID, Intune, Defender, Teams and related Microsoft services.
+
+Windows 365 Hub scope
+
+MCP will build and manage the Azure network layer required for the Windows 365 Hub, including:
+
+Windows 365 Hub VNet and required subnets
+
+Address space allocated from the reserved /19 
+
+Connectivity/peering between the Windows 365 Hub and Windows 365 spoke VNets
+
+Connectivity/peering between the Windows 365 Hub and MCP Hub
+
+Route tables and UDRs
+
+NSGs and required Azure network controls
+
+Azure Firewall/NVA components where required
+
+VPN Gateway and gateway subnet where required
+
+Azure-side configuration for Prisma Access connectivity
+
+Network monitoring and operational support
+
+Target connectivity
+
+Windows 365 Spoke VNets
+
+Each Windows 365 spoke VNet will be deployed in a dedicated Azure subscription. The spoke contains the network/subnet used by Windows 365 to attach the Cloud PC network interfaces through the Azure Network Connection (ANC). The ANC references the Azure subscription, resource group, VNet and subnet used during Cloud PC provisioning. [learn.microsoft.com], [learn.microsoft.com]
+
+Each spoke subscription should contain:
+
+Dedicated Windows 365 spoke VNet (adress space from the /19 block once available) 
+
+Dedicated Cloud PC subnet(s)
+
+Resource group required for the Windows 365 ANC
+
+Peering/connectivity from the spoke VNet to the Windows 365 Hub
+
+NSG and routing configuration required by the agreed network design
+
+Address space allocated from the reserved Windows 365 /19once available
+
+Windows 365 service permissions
+
+For each ANC, Windows 365 requires the following Azure permissions:
+
+Reader on the Azure subscription
+
+Windows 365 Network Interface Contributor on the ANC resource group
+
+Windows 365 Network User on the VNet
+
+These permissions allow the Windows 365 service to create/manage the Cloud PC network interfaces and attach them to the selected VNet. 
+
+For creation of the first ANC in a subscription, the account performing the setup needs sufficient Azure permissions to establish these role assignments. Microsoft documents Subscription Owner or User Access Administrator for the first ANC; subsequent ANC creation can operate with Subscription Reader when the required Windows 365 service roles are already configured. for more info on RBAC and requirement Create Azure network connections for Windows 365 | Microsoft Learn
+
+L3 access
+
+L3 should receive only the permissions required to perform the Windows 365 provisioning activities.
+
+For the Windows 365 side, L3 requires an appropriate Windows 365/Intune RBAC role that permits management of:
+
+Azure Network Connections
+
+Provisioning policies
+
+Cloud PC provisioning activities
+
+Microsoft's built-in Cloud PC Administrator role includes ANC configuration and Cloud PC provisioning. Where this provides broader access than required, a scoped/custom Intune RBAC role should be used instead. [learn.microsoft.com]
+
+L3 does not require broad Azure administration of the spoke subscription for normal Cloud PC provisioning once the ANC and network components have been established. 
+
+MCP deliverable per spoke subscription: MCP will provide the Azure network foundation required for Windows 365, including the spoke VNet, Cloud PC subnet(s), resource group, NSGs, routing/UDRs, connectivity to the Windows 365 Hub, and the Azure RBAC assignments required for the Windows 365 service. Once the network foundation and required permissions are available, Accenture/L3 will configure the ANC and Windows 365 provisioning policy.
+
+Ownership
+
+MCP: Build and support the spoke subscription network layer, including VNet, subnet, peering, routing and required Azure networking configuration.
+
+Accenture/L3: Configure and operate the Windows 365 ANC/provisioning policy and perform Cloud PC provisioning activities.
+
+Windows 365 service: Create and manage Cloud PC vNICs using the dedicated Windows 365 Azure roles.
+
+MCP: Remains responsible for network-related incidents escalated through L3.
+
+This maintains the agreed separation of responsibility: MCP owns the Azure network layer; Accenture/L3 operates the Windows 365 provisioning layer.
+
+Traffic flows
+
+Corporate/private traffic
+
+Cloud PC → W365 Spoke → W365 Hub → MCP Hub → ExpressRoute → Corporate resourcesNL/DE
+
+Internet traffic
+
+Cloud PC → W365 Spoke → W365 Hub → Site-to-Site connection → Prisma Access → Internet
+
+Microsoft service traffic
+
+Required Windows 365 and Microsoft service endpoints will use the agreed optimized connectivity path using default Microsoft Tags.
+
+Prisma Access connectivity
+
+The site-to-site connection between the Windows 365 Hub and Prisma Access will be planned and implemented jointly by MCP and NetOps.
+
+MCP responsibility
+
+Azure-side connectivity
+
+Routing and UDRs
+
+VPN Gateway/NVA/firewall components where required
+
+Azure-side configuration and operational support
+
+NetOps responsibility
+
+Palo Alto Prisma Access configuration
+
+Prisma-side site-to-site configuration
+
+Prisma routing/security policies
+
+Ongoing management and maintenance of the Prisma Access portal
+
+MCP and NetOps will work together during implementation and troubleshooting where an issue crosses the Azure/Prisma boundary.
+
+Operational ownership
+
+Area
+
+Owner
+
+Windows 365 service
+
+Accenture
+
+Cloud PC provisioning and configuration
+
+Accenture
+
+Intune / Cloud PC management
+
+Accenture
+
+Windows 365 Azure network layer
+
+MCP
+
+Windows 365 Hub and spoke network connectivity
+
+MCP
+
+Routing, UDRs and Azure network components
+
+MCP
+
+MCP Hub / ExpressRoute connectivity
+
+MCP
+
+Prisma Access platform and portal
+
+NetOps
+
+Prisma-side configuration
+
+NetOps
+
+Site-to-site implementation
+
+MCP + NetOps jointly
+
+
+
+Scope boundary: 
+
+MCP is responsible for building, operating and supporting the Azure network layer for Windows 365. This includes the dedicated Windows 365 Hub, the network foundation within each Windows 365 spoke subscription, connectivity between the spokes and Windows 365 Hub, connectivity between the Windows 365 Hub and MCP Hub, routing/UDRs, and the Azure side of the Prisma Access connection.
+
+Accenture is responsible for the Windows 365 service layer, including Intune, Azure Network Connections, provisioning policies and Cloud PC lifecycle activities. NetOps owns and maintains Palo Alto Prisma Access. The site-to-site connectivity between the Windows 365 Hub and Prisma Access will be implemented jointly by MCP and NetOps.
+
+Operational support follows the existing AVD model: End User → PowerDesk/L1 → L2/L3 → MCP for network-related incidents, with MCP engaging NetOps when the issue is related to Prisma Access
+
+
+
