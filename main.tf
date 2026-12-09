@@ -1,15 +1,17 @@
 <#
  Weekly Defender for Cloud report: CIS Azure Foundations v1.4.0
- Auth: system-assigned managed identity. Mail: ACS Email REST API.
+ Auth: system-assigned managed identity
+ Query: Azure Resource Graph REST API (no Az.ResourceGraph module)
+ Mail: Azure Communication Services Email REST API
 #>
 
 $ErrorActionPreference = 'Stop'
 $ScriptAuthor = 'Venkatesh'
 
-# ---- Config (match your existing runbook's variable names) ----
-$CommunicationEndpoint = (Get-AutomationVariable -Name 'CommunicationEndpoint').TrimEnd('/')  # e.g. https://<name>.<geo>.communication.azure.com
-$FromAddress           = Get-AutomationVariable -Name 'FromAddress'                           # e.g. DoNotReply@notification.tennet.cloud
-$To                    = @((Get-AutomationVariable -Name 'ReportRecipients') -split '[;,]' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+# ---- Config ----
+$CommunicationEndpoint = 'https://<hostName-from-communication-services>'.TrimEnd('/')
+$FromAddress           = 'DoNotReply@notification.tennet.cloud'
+$To                    = @('venkatesh.devireddy@capgemini.com')
 
 # ---- Helpers ----
 function HtmlEncode { param($Text) [System.Net.WebUtility]::HtmlEncode([string]$Text) }
@@ -24,8 +26,7 @@ function Get-PlainToken {
 function Send-AcsEmail {
   param(
     [string]$CommunicationEndpoint, [string]$FromAddress, [string[]]$To,
-    [string]$Subject, [string]$HtmlBody,
-    [string]$AttachmentPath
+    [string]$Subject, [string]$HtmlBody, [string]$AttachmentPath
   )
   $token = Get-PlainToken -ResourceUrl 'https://communication.azure.com'
   $msg = @{
@@ -164,13 +165,21 @@ securityresources
 | sort by dd asc
 '@
 
-# ---- Run query (paged) ----
+# ---- Run query via REST API (paged) ----
+$armToken = Get-PlainToken -ResourceUrl 'https://management.azure.com'
+$uri      = 'https://management.azure.com/providers/Microsoft.ResourceGraph/resources?api-version=2022-10-01'
+$headers  = @{ Authorization = "Bearer $armToken" }
+
 $raw = @(); $skip = $null
 do {
-  $r = if ($skip) { Search-AzGraph -Query $query -UseTenantScope -First 1000 -SkipToken $skip }
-       else       { Search-AzGraph -Query $query -UseTenantScope -First 1000 }
-  $raw += @($r.Data ?? $r)
-  $skip = $r.SkipToken
+  $options = @{ resultFormat = 'objectArray'; '$top' = 1000 }
+  if ($skip) { $options['$skipToken'] = $skip }
+  $body = @{ query = $query; options = $options } | ConvertTo-Json -Depth 5
+
+  $resp = Invoke-RestMethod -Method Post -Uri $uri -Headers $headers `
+            -ContentType 'application/json' -Body $body
+  $raw += @($resp.data)
+  $skip = $resp.'$skipToken'
 } while ($skip)
 Write-Output "Rows returned: $($raw.Count)"
 
@@ -193,10 +202,9 @@ $results | Export-Csv -Path $csv -NoTypeInformation -Encoding UTF8
 $unassigned = @($results | Where-Object completionStatus -eq 'Unassigned')
 $onTime     = @($results | Where-Object completionStatus -eq 'OnTime')
 $overdue    = @($results | Where-Object completionStatus -eq 'Overdue')
-$subject    = "CIS Azure Foundations v1.4.0 Report — Unassigned: {0}, OnTime: {1}, Overdue: {2} — by {3}" -f $unassigned.Count, $onTime.Count, $overdue.Count, $ScriptAuthor
+$subject    = "CIS Azure Foundations v1.4.0 Report - Unassigned: {0}, OnTime: {1}, Overdue: {2} - by {3}" -f $unassigned.Count, $onTime.Count, $overdue.Count, $ScriptAuthor
 
 $generatedUtc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
-
 $bySeverity = $results | Group-Object riskLevelText | ForEach-Object {
   [pscustomobject]@{ RiskLevel = $_.Name; Count = $_.Count }
 }
@@ -217,13 +225,10 @@ $html += 'th { background: #f4f4f4; text-align: left; }'
 $html += '.small { color:#666; font-size:12px; }'
 $html += '.section { margin-top:16px; }'
 $html += '</style></head><body>'
-$html += ("<h2>CIS Azure Foundations v1.4.0 — Weekly Report</h2><p>Dear Team, please find the full report attached.<br/>Generated (UTC): <strong>{0}</strong><br/><span class='small'>Script creator: <strong>{1}</strong></span></p>" -f $generatedUtc, (HtmlEncode $ScriptAuthor))
-$html += "<div class='section'><h3>Summary by status</h3>"
-$html += (New-TableHtml -Rows $statusRows -Headers @('Metric','Count')) + "</div>"
-$html += "<div class='section'><h3>Summary by risk level</h3>"
-$html += (New-TableHtml -Rows $bySeverity -Headers @('RiskLevel','Count')) + "</div>"
-$html += "<div class='section'><h3>Top 25 (highest risk first)</h3>"
-$html += (New-TableHtml -Rows $top -Headers @('displayName','riskLevelText','completionStatus','resourceName','resourceType','subscriptionId')) + "</div>"
+$html += ("<h2>CIS Azure Foundations v1.4.0 - Weekly Report</h2><p>Dear Team, please find the full report attached.<br/>Generated (UTC): <strong>{0}</strong><br/><span class='small'>Script creator: <strong>{1}</strong></span></p>" -f $generatedUtc, (HtmlEncode $ScriptAuthor))
+$html += "<div class='section'><h3>Summary by status</h3>" + (New-TableHtml -Rows $statusRows -Headers @('Metric','Count')) + "</div>"
+$html += "<div class='section'><h3>Summary by risk level</h3>" + (New-TableHtml -Rows $bySeverity -Headers @('RiskLevel','Count')) + "</div>"
+$html += "<div class='section'><h3>Top 25 (highest risk first)</h3>" + (New-TableHtml -Rows $top -Headers @('displayName','riskLevelText','completionStatus','resourceName','resourceType','subscriptionId')) + "</div>"
 $html += '</body></html>'
 $htmlBody = $html -join [Environment]::NewLine
 
@@ -235,4 +240,4 @@ Send-AcsEmail -CommunicationEndpoint $CommunicationEndpoint `
               -HtmlBody $htmlBody `
               -AttachmentPath $csv
 
-Write-Output ("✅ CIS report email sent to: {0}" -f ($To -join ', '))
+Write-Output ("CIS report email sent to: {0}" -f ($To -join ', '))
