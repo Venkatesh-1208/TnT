@@ -1,3 +1,26 @@
+Open questions for Read & write access to terraform for developments
+A. With Product Owner / Service Managers / TenneT
+TOPdesk vs. ServiceNow: The ticket mentions both (TOPdesk/ServiceNow ID). Which ITSM system is the live source of truth for change tickets?
+Branch Naming Standard: What exact branch naming format should be enforced? (e.g., feature/TD-<ticket-id>-<short-description>)
+Pilot Scope & Eligibility: Which application monorepo(s) are first in scope for the pilot (FR-16), and when will the first team be onboarded?
+Documentation Location & Ownership: Where will the Application Infrastructure Contribution Guide be published (ADO Wiki, Confluence, or SharePoint), and who owns maintaining it after handover?
+Approval Count & Merge Strategy: Does MCP RUN require 1 or 2 approvals per PR, and is the required merge type Squash or Merge Commit?
+B. With TOPdesk / ITSM Team
+Existing Integration vs. New Build: Does TenneT/MCP already have an existing TOPdesk ↔ Azure DevOps integration, or do we need to build the webhook/Function/Logic App?
+Single-Use Enforcement Mechanism (FR-10): How should "1 ticket = max 1 PR" be tracked—via an external lock table (like our Table Storage design) or a custom field/link directly inside TOPdesk?
+API & Status Rules: Can we get a TOPdesk API service account, and what are the exact status names for "Approved" (allowed to proceed) and "Cancelled" (set when a PR is abandoned)?
+Ticket State on PR Abandonment (FR-11): Does cancelling a ticket on PR abandonment require any mandatory cancellation reason/category code in TOPdesk?
+C. With Omada / IAM Team
+Entra ID Group Creation & Naming: What is the standard Entra ID Security Group naming convention (e.g., AZDO-MCP-IAC-<AppName>-Contributors), and does Omada create the groups or does MCP Platform create them and hand over the Object IDs?
+Approval & Deprovisioning SLA: Who is the approver in Omada for repository access requests (App Owner, Tech Lead, or MCP), and what is the sync/deprovisioning SLA?
+ADO Group Sync: Is Entra ID → Azure DevOps Group Rules sync already enabled in the target ADO organization?
+D. With MCP Platform / Security Team
+Platform Pipeline Repo: Which locked repository will host the central Checkov & branch-naming PR validation pipeline (pr-iac-validation.yml) and .checkov.yaml?
+Checkov Policy Thresholds: Which IaC frameworks (Terraform, Bicep, ARM) and severity levels/checks are mandatory blockers vs. allowed exceptions, and what is the exception-approval process?
+Azure Hosting (if building TOPdesk webhook): Should we reuse an existing MCP Platform Function App/Logic App or provision a dedicated Function App + Storage Account?
+
+
+
 Controlled Application Team Access to Infrastructure-as-Code Repositories
 
 Feature Description
