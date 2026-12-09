@@ -1,3 +1,26 @@
+CIS 
+
+Open Questions for Architecture & Platform Alignment (Before Starting Phase 1)
+
+Missing 3 CIS Benchmark Files: We only have CIS Azure 6.0.json attached (which has 0 Level 1 controls for Compute, AKS, or Databases). Where can we get the exports for Compute Services v2.0, AKS v2.0, and Database Services v2.0, and are they in JSON/CSV or PDF format?
+
+Built-in Policies Only vs. Custom Policies: The ticket says "CIS recommendations are only followed where Azure policies are present." Does this mean Azure Built-in Policies only (and we list the rest in the Non-Policy Register), or should we write Custom Azure Policies where built-ins don't exist?
+
+3 Mismatched Policy IDs in CIS Azure 6.0.json: In the attached v6.0 JSON, controls 6.1.1.2 (Diagnostic Setting categories) and 6.1.2.9 / 6.1.2.10 (Activity Log Alerts for Public IP) point to the wrong Azure Policy IDs. Which Policy IDs (or non-policy checks) should we use for these three?
+
+Azure Databricks Scope (9 Level 1 Controls in v6.0): Is Azure Databricks used in Platform, in Landing Zones, or not used at all? (If used in Landing Zones only, should we still include Databricks policies in Phase 1 so Phase 3 catches them?)
+
+AKS & Compute Audit Readiness: Is the Azure Policy Add-on already enabled on Platform AKS clusters? Also, for Compute v2.0 OS-level checks, do we have Azure Machine Configuration (Guest Config) enabled or should OS-level checks go into the Non-Policy Register?
+
+Non-Policy Controls in Phase 2: Controls like Entra ID MFA/Security Defaults (5.1.1–5.1.4), periodic IAM reviews (5.3.x), and Storage delete locks (9.3.9) cannot be checked by built-in Azure Policy. In Phase 2, is listing them in the Non-Policy Control Register sufficient, or do we also need audit evidence/scripts for them?
+
+Terraform Scope, State & Pipeline Details: What are the exact Sandbox and Platform Management Group IDs, which Storage Account should hold the Terraform remote state, and should we deploy using Azure DevOps or GitHub Actions?
+
+Named Owners & Document Typo Check:
+
+Who are the named reviewers from Security Architecture, Platform Ops, IaC Maintainers, and service owners (AKS, Compute, DB, Network, Monitoring) for Phase 2 GAP triage and Architectural Exception approvals?
+Please confirm the CSV table row showing Phase 2 Validate GAP = Landing Zones is a minor typo and should be Platform (as written in the transition plan and JIRA description).
+
 Feature Description
 
 As an Azure Platform and Security Engineering organization, I want to create a single governed CIS Level 1 security baseline and deploy it against the Platform environment in Audit mode, so that we can identify compliance gaps, validate the correctness and applicability of the baseline, and establish a reliable foundation for subsequent remediation and enforcement.
