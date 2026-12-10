@@ -1,3 +1,25 @@
+1. Questions for NetOps Team
+Hub IP Range: What exact, unused IP range (CIDR, e.g., /24) can we use for the new Prisma Hub VNet? (Confirmed non-overlapping with MCP and on-prem?)
+How Prisma Connects: How will the new Azure Hub connect to Palo Alto Prisma?
+Option A: Azure VPN Gateway (S2S IPSec + BGP) to Prisma Access?
+Option B: Palo Alto VM-Series / Cloud NGFW deployed inside the Azure Hub?
+Subnets & Next-Hop IP: What subnets do you need in the hub, and what IP address should spoke traffic (0.0.0.0/0) be sent to?
+Tunnel Details (if Option A): What are the Prisma Public IPs, BGP ASNs, APIPA IPs, and where should we store the VPN shared key?
+Microsoft / W365 Traffic: Should Windows 365 / Entra ID (AzureActiveDirectory) traffic go through Prisma or direct to the internet?
+2. Questions for MCP Network / Platform Team
+Existing MCP Hub Details: What are the exact Subscription ID, Resource Group, VNet Name/ID, and Firewall/NVA IP of the existing HUB MCP?
+Exact MCP Service IPs: Which exact IP ranges for MCP shared services (DNS, AD, monitoring, private endpoints) must stay on HUB MCP and not go to Prisma?
+Exact On-Premises IPs: Which exact on-premises IP ranges must stay on HUB MCP? (So we avoid broad ranges like 10.0.0.0/8.)
+Return Traffic: How will HUB MCP and on-prem know how to send return traffic back to the spoke without routing loops?
+Monitoring & State Storage: Which Terraform state storage account, Log Analytics Workspace, and Alert Action Group should we connect this hub to?
+3. Questions for Application / Spoke Team
+Pilot Spoke: Which exact spoke (Subscription, VNet, IP range) is our first pilot spoke to onboard to Prisma?
+DNS: Which DNS server IPs should this spoke use?
+Testing: Who from your team will help test internet, MCP service, and on-premises connectivity after deployment?
+4. Questions for Security & Compliance
+CIS Benchmark 1.4 Scope: Are there any specific CIS 1.4 rules we must enforce beyond NSGs, 90-day Flow Logs, diagnostic logs, and activity alerts?
+Platform Exceptions: Azure does not allow NSGs on GatewaySubnet or AzureFirewallSubnet—can we log these as standard documented exceptions?
+
 Introduce a Dedicated Azure Hub for Palo Alto Prisma Connectivity
 
 Feature Description
