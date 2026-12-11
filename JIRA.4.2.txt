@@ -1,1 +1,444 @@
-paste here
+Design Prisma Service in MCP (Split)
+
+Design a Dedicated Azure Hub for Palo Alto Prisma Connectivity
+
+Feature Description
+
+As an MCP platform and network operations organization,
+
+I want to design a dedicated Azure hub that provides the network foundation required for Palo Alto Prisma connectivity, including IP addressing, network topology, routing, security, and operational responsibilities,
+
+So that selected application spokes can securely use Prisma as their default traffic path while maintaining connectivity to MCP platform services and on-premises environments through the existing MCP hub.
+
+The design must establish clear responsibilities between MCP and NetOps:
+
+MCP: Responsible for the generic Azure hub architecture, network connectivity, peering, routing, and Azure infrastructure.
+
+NetOps: Responsible for providing IP address space, Prisma-specific requirements, and managing the Palo Alto Prisma service.
+
+Application / Spoke Teams: Responsible for identifying spokes requiring Prisma connectivity and validating application requirements.
+
+The design must use dedicated IP address space provided by NetOps.
+
+Target Network Topology
+
+The expected logical connectivity model is:
+
+Existing MCP Hub ↔ W365 Spoke ↔ New Prisma Hub
+
+The W365 spoke maintains connectivity to both hubs:
+
+Default-routed traffic uses the Prisma firewall path.
+
+Traffic toward MCP services uses the existing MCP hub.
+
+Traffic toward on-premises environments uses the existing MCP hub.
+
+The detailed design must validate whether the required traffic paths can be implemented using Azure-supported routing and connectivity mechanisms.
+
+Business Value
+
+This feature establishes an approved and reusable architecture for integrating NetOps-managed Palo Alto Prisma functionality into the MCP Azure environment.
+
+It reduces implementation risks by validating routing, connectivity, security, compliance, and ownership before infrastructure deployment.
+
+Expected Benefits
+
+Establishes a standardized architecture for Prisma-enabled spokes.
+
+Preserves the existing MCP hub connectivity model.
+
+Defines deterministic routing between Prisma, MCP services, and on-premises networks.
+
+Identifies potential routing limitations, loops, and asymmetric traffic flows before implementation.
+
+Establishes clear ownership boundaries between MCP and NetOps.
+
+Provides an architecture that can be reused for additional Prisma-enabled spokes.
+
+Incorporates applicable CIS Microsoft Azure Foundations Benchmark 1.4 requirements.
+
+Produces an implementation-ready technical design.
+
+Key Characteristics
+
+Characteristic
+
+Description
+
+Time Criticality
+
+Design depends on receiving IP addressing and Prisma requirements from NetOps.
+
+Risk Reduction
+
+Routing feasibility and traffic flows must be validated before implementation.
+
+Security
+
+Prisma-enabled spokes must use the Prisma firewall path for default-routed traffic.
+
+Isolation
+
+Prisma connectivity must not affect standard MCP spokes.
+
+Governance
+
+Clear separation between MCP-managed Azure infrastructure and NetOps-managed Prisma services.
+
+Compliance
+
+Applicable CIS Benchmark 1.4 requirements must be identified and incorporated into the design.
+
+Reusability
+
+The design should support onboarding additional selected spokes.
+
+Functional Requirements
+
+The design must address:
+
+Dedicated Azure hub architecture supporting NetOps-defined Prisma requirements.
+
+IP addressing and subnet allocation based on NetOps-provided address space.
+
+Additional connectivity between the Prisma hub and selected spokes.
+
+Preservation of the existing MCP hub connectivity model.
+
+Default routing from Prisma-enabled spokes toward the Prisma firewall.
+
+Explicit routing toward MCP platform services through the existing MCP hub.
+
+Explicit routing toward on-premises networks through the existing MCP hub.
+
+Routing precedence, route propagation, and next-hop selection.
+
+Return-path routing and prevention of asymmetric traffic flows.
+
+Network security boundaries between MCP-managed and NetOps-managed components.
+
+Integration points required for the Palo Alto Prisma service.
+
+Infrastructure deployment approach using the existing MCP delivery model.
+
+Monitoring, logging, and operational ownership.
+
+Validation and rollback approach for implementation.
+
+Important Design Consideration
+
+Azure VNet peering is not transitive by default.
+
+Consequently, the design must explicitly determine how the W365 spoke reaches MCP services and on-premises destinations through the existing MCP hub.
+
+It must also validate:
+
+Whether gateway transit, Azure Firewall, network virtual appliances, or other supported routing mechanisms are required.
+
+How user-defined routes and propagated routes interact.
+
+How the Prisma firewall is represented as a valid routing next hop.
+
+Whether direct peering to both hubs introduces conflicting routes.
+
+How return traffic is routed.
+
+Whether the proposed topology supports the required traffic inspection and security boundaries.
+
+These decisions must be documented before implementation.
+
+Non-Functional Requirements
+
+Category
+
+Requirement
+
+Availability
+
+Design must preserve required connectivity toward MCP services and on-premises environments.
+
+Security
+
+Network access must be restricted to approved connectivity requirements.
+
+Routing
+
+Routing must be deterministic and avoid loops or unintended asymmetric paths.
+
+Isolation
+
+Non-Prisma spokes must remain unaffected.
+
+Compliance
+
+Applicable CIS Benchmark 1.4 controls must be incorporated into the design.
+
+Maintainability
+
+Architecture must align with the MCP infrastructure delivery and governance model.
+
+Operations
+
+Monitoring, troubleshooting, and ownership responsibilities must be documented.
+
+Scalability
+
+Design should support additional Prisma-enabled spokes.
+
+Scope
+
+In Scope
+
+High-level architecture design.
+
+Detailed network design.
+
+IP addressing and subnet design.
+
+Prisma hub integration architecture.
+
+Hub and spoke connectivity design.
+
+Azure peering configuration design.
+
+Routing and route-table design.
+
+Default routing toward Prisma.
+
+MCP service routing design.
+
+On-premises routing design.
+
+Route propagation and return-path analysis.
+
+Security and compliance design.
+
+CIS Benchmark 1.4 applicability assessment.
+
+Infrastructure-as-Code implementation approach.
+
+Operational ownership and responsibility model.
+
+Connectivity validation and test plan.
+
+Implementation prerequisites and dependencies.
+
+Out of Scope
+
+Deployment of Azure infrastructure.
+
+Configuration of production VNet peerings.
+
+Implementation of production route tables.
+
+Deployment or configuration of the Palo Alto Prisma service.
+
+Migration of existing spokes.
+
+Replacement of the existing MCP hub.
+
+Changes to existing on-premises connectivity.
+
+Production connectivity testing.
+
+Dependencies
+
+NetOps Team
+
+Provide dedicated Azure IP address space.
+
+Provide Prisma connectivity and firewall requirements.
+
+Define Prisma integration interfaces and prerequisites.
+
+Validate Prisma-specific architectural requirements.
+
+Review and approve relevant integration design decisions.
+
+MCP Team
+
+Define the Azure hub architecture.
+
+Design the connectivity and routing model.
+
+Validate integration with existing MCP infrastructure.
+
+Identify applicable CIS Benchmark 1.4 requirements.
+
+Define implementation and operational responsibilities.
+
+Application / Spoke Teams
+
+Identify the W365 spoke and any additional candidate spokes.
+
+Provide application connectivity requirements.
+
+Identify required destinations and traffic flows.
+
+Expected Deliverables
+
+Deliverable
+
+Completion Evidence
+
+High-Level Design
+
+Approved architecture showing the MCP hub, W365 spoke, and Prisma hub.
+
+Detailed Network Design
+
+Documented connectivity, peering, routing, and security configuration.
+
+IP Addressing Plan
+
+Validated address allocation based on NetOps-provided IP space.
+
+Routing Design
+
+Documented default routes, MCP routes, on-premises routes, and return paths.
+
+Prisma Integration Design
+
+Documented integration points based on NetOps requirements.
+
+CIS Compliance Design
+
+Applicable CIS Benchmark 1.4 controls and proposed implementation measures.
+
+Responsibility Model
+
+Documented MCP, NetOps, and application-team responsibilities.
+
+Implementation Plan
+
+Deployment sequence, prerequisites, validation steps, and rollback approach.
+
+Test Plan
+
+Defined test scenarios and expected routing outcomes.
+
+Acceptance Criteria
+
+AC1: Architecture Approved
+
+Given the requirements from MCP and NetOps are available,
+When the high-level and detailed designs are completed,
+Then the architecture must be reviewed and approved by the relevant stakeholders.
+
+AC2: IP Addressing Validated
+
+Given NetOps has provided the required IP address space,
+When the addressing plan is created,
+Then the allocated ranges must not overlap with MCP, selected spokes, or reachable on-premises networks.
+
+AC3: Routing Design Completed
+
+Given the W365 spoke requires connectivity to both hubs,
+When the routing design is completed,
+Then the design must explicitly describe:
+
+Default traffic routing toward Prisma.
+
+MCP service routing through the existing MCP hub.
+
+On-premises routing through the existing MCP hub.
+
+Route precedence and propagation.
+
+Return-path routing.
+
+AC4: Routing Feasibility Validated
+
+Given the proposed topology,
+When Azure routing capabilities and constraints are evaluated,
+Then the selected design must demonstrate that the required traffic paths are technically feasible without unresolved routing loops or asymmetric routing risks.
+
+AC5: Prisma Requirements Incorporated
+
+Given NetOps has provided Prisma-specific requirements,
+When the detailed design is finalized,
+Then all agreed Prisma integration requirements must be reflected in the design.
+
+AC6: CIS Requirements Identified
+
+Given the MCP-managed Azure hub components,
+When the CIS Benchmark 1.4 assessment is completed,
+Then applicable controls must be identified, with implementation requirements and proposed exceptions documented.
+
+AC7: Ownership Documented
+
+Given the solution involves MCP and NetOps,
+When the operational responsibility model is defined,
+Then ownership of infrastructure, routing, Prisma services, monitoring, and incident handling must be documented.
+
+AC8: Implementation Readiness
+
+Given the detailed design has been approved,
+When the implementation plan is reviewed,
+Then deployment prerequisites, implementation steps, testing procedures, and rollback requirements must be documented and agreed.
+
+Risks and Mitigations
+
+Risk
+
+Mitigation
+
+IP address space unavailable
+
+Establish IP allocation as a design dependency.
+
+Prisma requirements incomplete
+
+Require formal NetOps requirements handover.
+
+Routing topology technically infeasible
+
+Validate Azure routing capabilities before design approval.
+
+Routing loops or asymmetric paths
+
+Document forward and return traffic flows.
+
+Impact on existing spokes
+
+Design connectivity only for explicitly selected spokes.
+
+Ownership ambiguity
+
+Establish a documented responsibility matrix.
+
+CIS requirements overlooked
+
+Include compliance assessment during detailed design.
+
+Success Measures
+
+The feature is complete when:
+
+The high-level and detailed designs are approved.
+
+NetOps IP space has been incorporated and validated.
+
+Prisma integration requirements are documented.
+
+Routing feasibility is confirmed.
+
+Default, MCP-service, and on-premises routing are fully specified.
+
+CIS Benchmark 1.4 applicability has been assessed.
+
+Operational ownership is documented.
+
+An implementation and validation plan is approved.
+
+Open Questions
+
+What exact IP address space will NetOps allocate to the new Prisma hub?
+
+What are the detailed Palo Alto Prisma connectivity and firewall requirements that NetOps will provide?
+
+Which exact MCP and on-premises prefixes must bypass the Prisma default route and use the existing MCP hub?
+
+How should route propagation and return routing between the Prisma hub and existing MCP hub be implemented and validated, particularly to prevent asymmetric routing?
+
