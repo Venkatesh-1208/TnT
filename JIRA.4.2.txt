@@ -1,5 +1,31 @@
 Design Prisma Service in MCP (Split)
 
+Open Questions
+
+IP Addressing & Placement
+
+1.What exact IP address space (CIDR) will NetOps allocate to the new Prisma hub, and are there any reserved ranges (e.g., 100.64.0.0/10) that must be avoided?
+2.Which Azure subscription will host the new Prisma hub (existing MCP Connectivity subscription, a new MCP subscription, or a NetOps subscription)?
+
+Prisma Integration & Azure Constraints 
+3. What exact Palo Alto Prisma deployment model will NetOps use in Azure (VM-Series NVA with Internal Load Balancer, Cloud NGFW, or VPN Gateway / tunnel to Prisma Access)? 
+4. Since Azure allows UseRemoteGateways on only one VNet peering per spoke (already required for W365 ↔ Existing MCP Hub for on-prem access), please confirm W365 will route to Prisma via a Firewall/NVA next-hop IP in UDR rather than Azure Gateway Transit. 
+5. Will Prisma perform SNAT on outbound internet traffic, and are there any Windows 365 / Azure control-plane URLs or service tags that must bypass Prisma?
+
+Routing, BGP & Traffic Paths 
+6. Which exact MCP platform service prefixes and on-premises prefixes must bypass the Prisma 0.0.0.0/0 default route and go through the Existing MCP Hub? 
+7. Are MCP platform services hosted inside the Existing MCP Hub VNet or in separate MCP spokes (requiring hub firewall hairpinning and return UDRs)? 
+8. Does the Existing MCP Hub advertise 0.0.0.0/0 via BGP from on-premises, and should Disable BGP route propagation on the W365 Spoke route table remain false (automatic on-prem BGP routes) or true (explicit UDRs only)? 
+9. How should return routing and firewall inspection between the W365 Spoke, Existing MCP Hub, and Prisma Hub be implemented to prevent asymmetric routing? 
+10. Confirm that the Existing MCP Hub and New Prisma Hub will remain unpeered, and confirm whether future Prisma-enabled spokes will follow the same dual-hub peering pattern.
+
+Security, Compliance & Ownership 
+11. For CIS Benchmark 1.4, who approves formal exceptions (if required for Prisma NVA IP forwarding or tunnel ports), and should all NSG/VNet Flow Logs and diagnostics go to MCP’s central Log Analytics Workspace? 
+12. What is the exact IaC/RBAC boundary: will MCP deploy only the Azure network fabric (VNet, Subnets, Peerings, UDRs, NSGs) while NetOps deploys/manages Prisma, or will MCP IaC also provision the Prisma appliances?
+
+***************************
+
+
 Design a Dedicated Azure Hub for Palo Alto Prisma Connectivity
 
 Feature Description
