@@ -1,4 +1,23 @@
-CIS 
+Security: Establish CIS Level 1 Combined Baseline and Validate Against the Azure Platform (Phase 1 and Phase 2)
+
+
+Added the files as attachments
+
+Start with standard policies and idenitfy where we need custom so we get a list where we need to create custom policies
+
+Need check to make sure have also added the CIS source file
+
+I would create one policy for all
+
+Both are enabled
+
+Just list them
+
+The pipeline to deploy is in the management repo under platform. You can find folders there to create policies and initiatives ( if That anwsers the question)
+
+Will adjust 16-12
+
+############################################
 
 Open Questions for Architecture & Platform Alignment (Before Starting Phase 1)
 
