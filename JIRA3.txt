@@ -1,5 +1,44 @@
 Open questions for Read & write access to terraform for developments
 
+
+Q: Existing TOPdesk Integration: Does MCP / TenneT already have an existing integration with Azure DevOps for TOPdesk ticket validation and ticket cancellation, or do we need to build a new webhook service (such as an Azure Function or Logic App)? 
+
+A: No currently there is no validation i think it’s fine as the run team will approve a pull request once there is a servicenow ticket. The expectation is not that we have a full end to end automated proces currently.
+
+Q: One-Ticket-to-One-PR Rule (FR-10): How should we technically enforce that one ticket is used for only one Pull Request — via a tracking database/table on our side, or by updating a field/link inside TOPdesk?
+
+A:  I see this more as a process then a technical solution. Run should only approve pull requests where they have change for it. If the pull request is processed then they should also close the change. Would be i a nice sotry in Q2 to link these together. 
+
+Q: Ticket Cancellation on PR Abandonment (FR-11): When a PR is abandoned, what exact status and mandatory fields/reason codes are required by TOPdesk to cancel the ticket automatically?
+
+A: If cancelled there is either no servicenow request or if there is a request and a canceld pull request is matching they can cancel the SNOW request
+
+Q: Branch Naming Standard (FR-12): What exact branch naming format must all application teams follow (for example: feature/TD-12345-short-description)?
+
+A:  good one lets put this in the procedure. That er want all pull request in feature/…..
+
+Q: Entra ID Groups & Omada Ownership (FR-02, FR-03): Who will create and own the repository-specific Entra ID security groups — the Omada/IAM team or the MCP Platform team — and what is the approved group naming convention?
+
+A: Entra ID groups need to be created by MCP (us). THe approved convention is App-MCP-CO-ADO_PRJ_<projectname>_<role>. After the App-MCP-CO_ADO, We are free to adjust to anything what we find logical
+
+Q: Locked Pipeline & Checkov Governance (FR-07, FR-13): Which locked platform repository will host the central PR validation pipeline and Checkov configuration so application teams cannot modify or bypass them? Also, which Checkov failures should block a merge vs. how should approved exceptions be handled?
+
+A: To my knowledge the pipeline and checkov are already inplace. Currently there is no central repo for this would need to be created. This should then be part of the onboarding of repo for contributor access of team. But they can still edit the yaml which call the pipeline. So i propose to create a policy in azure devops what add a specif approval group if the pipeline is edited
+
+Q: MCP RUN Approval & Merge Settings (FR-06): How many MCP RUN approvals are required per Pull Request (1 or 2), and which merge strategy should be enforced (Squash merge or Merge commit)?
+
+A: Squash merge
+
+Q: Contribution Guide Location & Ownership (FR-17): Where should the Application Infrastructure Contribution Guide be published (Azure DevOps Wiki, Confluence, or SharePoint), and which team will own keeping it updated?
+
+A: Inner Source
+
+Q: Pilot Scope & Rollout Timeline: Which application monorepo(s) will be onboarded first as the pilot, and when should the first application team receive access?
+
+A: LIMA Team
+
+#######################################
+
 Open Questions (Copy-Paste Ready for JIRA)
 
 TOPdesk vs. ServiceNow: The feature mentions both TOPdesk and ServiceNow. Which system is the official source of truth for change tickets, and which API should we integrate with?
