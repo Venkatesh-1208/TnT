@@ -1,24 +1,5 @@
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> (Import-Csv .\catalog\combined_l1_traceability_matrix.csv).Count
-210
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Get-Content .\scripts\Validate-BuiltinPolicies.ps1 | Select-Object -Last 5
-$results | Export-Csv -Path $OutputCsv -NoTypeInformation -Encoding UTF8
-Write-Host "Validation report written to $OutputCsv" -ForegroundColor Green
-$results | Where-Object {
-    $_.Status -notin @("VALID", "Non_Policy_Control", "Custom_Policy_Candidate_Or_Lookup", "Needs_Lookup_Or_NonPolicy")
-} | Format-Table -AutoSize
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> .\scripts\Validate-BuiltinPolicies.ps1 -InputCsv ".\catalog\combined_l1_traceability_matrix.csv" -OutputCsv ".\catalog\policy_validation_report.csv"
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Test-Path .\catalog\policy_validation_report.csv^C
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> \scripts\Validate-BuiltinPolicies.ps1 -InputCsv ".\catalog\combined_l1_traceability_matrix.csv" -OutputCsv ".\catalog\policy_validation_report.csv"
-\scripts\Validate-BuiltinPolicies.ps1 : The term '\scripts\Validate-BuiltinPolicies.ps1' is not 
-recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of 
-the name, or if a path was included, verify that the path is correct and try again.
-At line:1 char:1
-+ \scripts\Validate-BuiltinPolicies.ps1 -InputCsv ".\catalog\combined_l ...
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : ObjectNotFound: (\scripts\Validate-BuiltinPolicies.ps1:String) [], Comman 
-   dNotFoundException
-    + FullyQualifiedErrorId : CommandNotFoundException
- 
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Venkatesh-1208/Establish-CSI/main/scripts/Validate-BuiltinPolicies.ps1" -OutFile ".\scripts\Validate-BuiltinPolicies.ps1"
+Unblock-File -Path .\scripts\Validate-BuiltinPolicies.ps1
+.\scripts\Validate-BuiltinPolicies.ps1 -InputCsv ".\catalog\combined_l1_traceability_matrix.csv"
 
-Suggestion [3,General]: The command \scripts\Validate-BuiltinPolicies.ps1 was not found, but does exist in the current location. Windows PowerShell does not load commands from the current location by default. If you trust this command, instead type: ".\\scripts\Validate-BuiltinPolicies.ps1". See "get-help about_Command_Precedence" for more details.
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> 
+Import-Csv .\catalog\policy_validation_report.csv | Group-Object Status | Select-Object Name, Count
