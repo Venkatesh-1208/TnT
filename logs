@@ -1,1 +1,8 @@
-Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Venkatesh-1208/Establish-CSI/main/scripts/Validate-BuiltinPolicies.ps1" -OutFile ".\scripts\Validate-BuiltinPolicies.ps1"; Unblock-File -Path ".\scripts\Validate-BuiltinPolicies.ps1"; .\scripts\Validate-BuiltinPolicies.ps1 -InputCsv ".\catalog\combined_l1_traceability_matrix.csv"
+# 1. See total counts by Status (VALID vs DEPRECATED vs Custom/Non-Policy)
+Import-Csv .\catalog\policy_validation_report.csv | Group-Object Status | Select-Object Name, Count
+
+# 2. See only the broken / deprecated / mismatched policies that need fixing
+Import-Csv .\catalog\policy_validation_report.csv | Where-Object { $_.Status -like "*NOT_FOUND*" -or $_.Status -in @("DEPRECATED_CHECK","NO_AUDIT_EFFECT","Mismatch_Verify_Source") } | Format-Table CIS_ID, Policy_ID, Status, Azure_Name -AutoSize
+
+# 3. See VALID policies that need extra parameters (besides 'effect') in Terraform
+Import-Csv .\catalog\policy_validation_report.csv | Where-Object { $_.Status -eq "VALID" -and $_.Required_Params } | Format-Table CIS_ID, Policy_ID, Azure_Name, Required_Params -AutoSize
