@@ -1,10 +1,21 @@
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Unblock-File -Path .\scripts\Validate-builtinpolicies.ps1                                            
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> ./scripts/Validate-builtinpolicies.ps1 -inputcsv ".\catalog\combined_l1_traceability_matrix.csv"
-WARNING: You're using Az.Accounts version 5.3.4. The latest version of Az.Accounts is 5.5.5. Upgrade 
-your Az modules using the following commands:
-  Update-Module Az.* -WhatIf    -- Simulate updating your Az modules.
-  Update-Module Az.*            -- Update your Az modules.
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> (Get-item .\scripts\Validate-BuiltinPolicies.ps1).Length
+4303
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Get-Item .\scripts\Validate-BuiltinPolicies.ps1 | Measure-Object -Line
+
+Lines Words Characters Property
+----- ----- ---------- --------
+    1                          
 
 
-[Survey] Tell us what you think of Azure PowerShell. This survey should take about 2 minutes. Run 'Open-AzSurveyLink' to open in browser. Learn more at https://go.microsoft.com/fwlink/?linkid=2202892
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Get-AzContext           
+
+
+   Tenant: 
+
+SubscriptionName           SubscriptionId                       Account                           Enviro
+                                                                                                  nment 
+----------------           --------------                       -------                           ------
+sub-sog-global-csp-prod-01 57b43aa9-0e89-4452-b501-62995611ae8e CA915070@tenneteu.onmicrosoft.com Azu...
+
+
 PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> 
