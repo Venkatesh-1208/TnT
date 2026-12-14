@@ -1,9 +1,33 @@
-# 1. See how many UNIQUE built-in policies will go into your single Terraform Initiative
-(Import-Csv .\catalog\combined_l1_consolidated.csv).Count
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> (Import-Csv .\catalog\combined_l1_consolidated.csv).Count
+125
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Import-Csv .\catalog\combined_l1_traceability_matrix.csv | Where-Object { $_.CIS_Recommendation_ID -in @("2.7","6.5") } | Format-Table Domain_Group, CIS_Recommendation_ID, Description, Policy_IDs -Wrap
 
-# 2. See full details of the 2 deprecated controls (2.7 and 6.5) + check Azure for replacements
-Import-Csv .\catalog\combined_l1_traceability_matrix.csv | Where-Object { $_.CIS_Recommendation_ID -in @("2.7","6.5") } | Format-Table Domain_Group, CIS_Recommendation_ID, Description, Policy_IDs -Wrap
-Import-Csv .\catalog\policy_validation_report.csv | Where-Object { $_.Status -eq "DEPRECATED_CHECK" } | Format-List CIS_ID, Policy_ID, Azure_Name
+Domain_Group CIS_Recommendation_ID Description                                                          
+------------ --------------------- -----------                                                          
+Compute      2.7                   Ensure App Service Environment is provisioned with v3 or higher      
+Database     6.5                   Ensure server parameter 'connection_throttle.enable' is set to 'ON'  
+                                   for PostgreSQL server                                                
 
-# 3. Verify whether Required_Params / Allowed_Effects read parameters properly (sanity check)
-Import-Csv .\catalog\policy_validation_report.csv | Where-Object { $_.Policy_ID -in @("fe83a0eb-a853-422d-aac2-1bffd182c5d0", "0a075868-4c26-42ef-914c-5bc007359560") } | Format-Table CIS_ID, Policy_ID, Allowed_Effects, Required_Params -AutoSize
+
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Import-Csv .\catalog\policy_validation_report.csv | Where-Object { $_.Status -eq "DEPRECATED_CHECK" } | Format-List CIS_ID, Policy_ID, Azure_Name
+
+
+CIS_ID     : 2.7
+Policy_ID  : eb4d34ab-0929-491c-bbf3-61e13da19f9a
+Azure_Name : [Deprecated]: App Service Environment should be provisioned with latest versions
+
+CIS_ID     : 6.5
+Policy_ID  : dacf07fa-0eea-4486-80bc-b93fae88ac40
+Azure_Name : [Deprecated]: Connection throttling should be enabled for PostgreSQL flexible servers
+
+
+
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Import-Csv .\catalog\policy_validation_report.csv | Where-Object { $_.Policy_ID -in @("fe83a0eb-a853-422d-aac2-1bffd182c5d0", "0a075868-4c26-42ef-914c-5bc007359560") } | Format-Table CIS_ID, Policy_ID, Allowed_Effects, Required_Params -AutoSize
+
+CIS_ID Policy_ID                            Allowed_Effects         Required_Params
+------ ---------                            ---------------         ---------------
+8.3.11 0a075868-4c26-42ef-914c-5bc007359560 Fixed / No effect param                
+9.3.6  fe83a0eb-a853-422d-aac2-1bffd182c5d0 Fixed / No effect param                
+
+
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> 
