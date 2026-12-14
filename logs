@@ -1,21 +1,9 @@
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> (Get-item .\scripts\Validate-BuiltinPolicies.ps1).Length
-4303
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Get-Item .\scripts\Validate-BuiltinPolicies.ps1 | Measure-Object -Line
+# 1. Confirm how many rows are in your input CSV
+(Import-Csv .\catalog\combined_l1_traceability_matrix.csv).Count
 
-Lines Words Characters Property
------ ----- ---------- --------
-    1                          
+# 2. Check the last 5 lines of the script to confirm nothing got cut off
+Get-Content .\scripts\Validate-BuiltinPolicies.ps1 | Select-Object -Last 5
 
-
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Get-AzContext           
-
-
-   Tenant: 
-
-SubscriptionName           SubscriptionId                       Account                           Enviro
-                                                                                                  nment 
-----------------           --------------                       -------                           ------
-sub-sog-global-csp-prod-01 57b43aa9-0e89-4452-b501-62995611ae8e CA915070@tenneteu.onmicrosoft.com Azu...
-
-
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> 
+# 3. Run with explicit -OutputCsv path and check immediately
+.\scripts\Validate-BuiltinPolicies.ps1 -InputCsv ".\catalog\combined_l1_traceability_matrix.csv" -OutputCsv ".\catalog\policy_validation_report.csv"
+Test-Path .\catalog\policy_validation_report.csv
