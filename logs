@@ -1,5 +1,8 @@
-Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Venkatesh-1208/Establish-CSI/main/scripts/Validate-BuiltinPolicies.ps1" -OutFile ".\scripts\Validate-BuiltinPolicies.ps1"
-Unblock-File -Path .\scripts\Validate-BuiltinPolicies.ps1
-.\scripts\Validate-BuiltinPolicies.ps1 -InputCsv ".\catalog\combined_l1_traceability_matrix.csv"
-
-Import-Csv .\catalog\policy_validation_report.csv | Group-Object Status | Select-Object Name, Count
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Venkatesh-1208/Establish-CSI/main/scripts/Validate-BuiltinPolicies.ps1" -OutFile ".\scripts\Validate-BuiltinPolicies.ps1"Unblock-File -Path .\scripts\Validate-BuiltinPolicies.ps1.\scripts\Validate-BuiltinPolicies.ps1 -InputCsv ".\catalog\combined_l1_traceability_matrix.csv"
+Invoke-WebRequest : A positional parameter cannot be found that accepts argument 'Unblock-File'.
+At line:1 char:1
++ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Venkatesh-1 ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidArgument: (:) [Invoke-WebRequest], ParameterBindingException
+    + FullyQualifiedErrorId : PositionalParameterNotFound,Microsoft.PowerShell.Commands.InvokeWebReques 
+   tCommand
