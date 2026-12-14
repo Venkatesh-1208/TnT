@@ -1,57 +1,10 @@
-
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Unblock-File -Path .\scripts\Validate-builtinpolicies.ps1                                            
 PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> ./scripts/Validate-builtinpolicies.ps1 -inputcsv ".\catalog\combined_l1_traceability_matrix.csv"
-./scripts/Validate-builtinpolicies.ps1 : File C:\Users\vedevire\OneDrive - 
-Capgemini\Desktop\TennetRepo\Establish-CSI-main\scripts\Validate-BuiltinPolicies.ps1 cannot be loaded. 
-The file C:\Users\vedevire\OneDrive - 
-Capgemini\Desktop\TennetRepo\Establish-CSI-main\scripts\Validate-BuiltinPolicies.ps1 is not digitally 
-signed. You cannot run this script on the current system. For more information about running scripts 
-and setting execution policy, see about_Execution_Policies at 
-https:/go.microsoft.com/fwlink/?LinkID=135170.
-At line:1 char:1
-+ ./scripts/Validate-builtinpolicies.ps1 -inputcsv ".\catalog\combined_ ...
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
-    + FullyQualifiedErrorId : UnauthorizedAccess
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Get-ExecutionPolicy -List
-
-        Scope ExecutionPolicy
-        ----- ---------------
-MachinePolicy    RemoteSigned
-   UserPolicy       Undefined
-      Process       Undefined
-  CurrentUser       Undefined
- LocalMachine          Bypass
+WARNING: You're using Az.Accounts version 5.3.4. The latest version of Az.Accounts is 5.5.5. Upgrade 
+your Az modules using the following commands:
+  Update-Module Az.* -WhatIf    -- Simulate updating your Az modules.
+  Update-Module Az.*            -- Update your Az modules.
 
 
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Get-Item .\scripts\Validate-builtinpolicies.ps1 -Stream Zone.Identifier -ErrorAction SilentlyContinue
-
-
-PSPath        : Microsoft.PowerShell.Core\FileSystem::C:\Users\vedevire\OneDrive - Capgemini\Desktop\Ten
-                netRepo\Establish-CSI-main\scripts\Validate-builtinpolicies.ps1:Zone.Identifier
-PSParentPath  : Microsoft.PowerShell.Core\FileSystem::C:\Users\vedevire\OneDrive - 
-                Capgemini\Desktop\TennetRepo\Establish-CSI-main\scripts
-PSChildName   : Validate-builtinpolicies.ps1:Zone.Identifier
-PSDrive       : C
-PSProvider    : Microsoft.PowerShell.Core\FileSystem
-PSIsContainer : False
-FileName      : C:\Users\vedevire\OneDrive - 
-                Capgemini\Desktop\TennetRepo\Establish-CSI-main\scripts\Validate-builtinpolicies.ps1
-Stream        : Zone.Identifier
-Length        : 119
-
-
-
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Unblock-File -Path .\scripts\Validate-builtinpolicies.ps1
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Get-Item .\scripts\Validate-builtinpolicies.ps1 -Stream Zone.Identifier -ErrorAction SilentlyContinue
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> ./scripts/Validate-builtinpolicies.ps1 -inputcsv ".\catalog\combined_l1_traceability_matrix.csv"     
-C:\Users\vedevire\OneDrive - 
-Capgemini\Desktop\TennetRepo\Establish-CSI-main\scripts\Validate-BuiltinPolicies.ps1 : Cannot overwrite 
-variable PID because it is read-only or constant.
-At line:1 char:1
-+ ./scripts/Validate-builtinpolicies.ps1 -inputcsv ".\catalog\combined_ ...
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : WriteError: (PID:String) [Validate-BuiltinPolicies.ps1], SessionStateUnau 
-   thorizedAccessException
-    + FullyQualifiedErrorId : VariableNotWritable,Validate-BuiltinPolicies.ps1
- 
+[Survey] Tell us what you think of Azure PowerShell. This survey should take about 2 minutes. Run 'Open-AzSurveyLink' to open in browser. Learn more at https://go.microsoft.com/fwlink/?linkid=2202892
 PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> 
