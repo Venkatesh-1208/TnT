@@ -1,5 +1,11 @@
 Open questions for Read & write access to terraform for developments
 
+ADO Access for Setup: Who will grant MCP DevOps temporary Project/Repository Admin access on the LIMA ADO project to configure RBAC, branch policies, and the PR template?
+Target Repository & Branches: What is the exact LIMA Azure DevOps project name, repository name, and list of protected branches (e.g., main)?
+Existing Checkov Pipeline Details: What is the exact Pipeline ID and YAML file path of the existing Checkov validation pipeline inside the LIMA repo (so we can lock it under Branch Policies and protect the YAML path)?
+Current Access Cleanup: Which existing users or groups currently have Contributor/Admin access on the LIMA project/repo that need to be transitioned to the new Omada-managed Entra ID group?
+Pilot Testers & Sign-Off: Which LIMA developer(s) and MCP RUN reviewer will participate in end-to-end pilot testing?
+
 
 Q: Existing TOPdesk Integration: Does MCP / TenneT already have an existing integration with Azure DevOps for TOPdesk ticket validation and ticket cancellation, or do we need to build a new webhook service (such as an Azure Function or Logic App)? 
 
