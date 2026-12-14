@@ -1,8 +1,20 @@
-# 1. See total counts by Status (VALID vs DEPRECATED vs Custom/Non-Policy)
-Import-Csv .\catalog\policy_validation_report.csv | Group-Object Status | Select-Object Name, Count
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Import-Csv .\catalog\policy_validation_report.csv | Group-Object Status | Select-Object Name, Count
 
-# 2. See only the broken / deprecated / mismatched policies that need fixing
-Import-Csv .\catalog\policy_validation_report.csv | Where-Object { $_.Status -like "*NOT_FOUND*" -or $_.Status -in @("DEPRECATED_CHECK","NO_AUDIT_EFFECT","Mismatch_Verify_Source") } | Format-Table CIS_ID, Policy_ID, Status, Azure_Name -AutoSize
+Name                              Count
+----                              -----
+VALID                               140
+Custom_Policy_Candidate_Or_Lookup    76
+Non_Policy_Control                   15
+DEPRECATED_CHECK                      2
 
-# 3. See VALID policies that need extra parameters (besides 'effect') in Terraform
-Import-Csv .\catalog\policy_validation_report.csv | Where-Object { $_.Status -eq "VALID" -and $_.Required_Params } | Format-Table CIS_ID, Policy_ID, Azure_Name, Required_Params -AutoSize
+
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Import-Csv .\catalog\policy_validation_report.csv | Where-Object { $_.Status -like "*NOT_FOUND*" -or $_.Status -in @("DEPRECATED_CHECK","NO_AUDIT_EFFECT","Mismatch_Verify_Source") } | Format-Table CIS_ID, Policy_ID, Status, Azure_Name -AutoSize
+
+CIS_ID Policy_ID                            Status           Azure_Name                                 
+------ ---------                            ------           ----------                                 
+2.7    eb4d34ab-0929-491c-bbf3-61e13da19f9a DEPRECATED_CHECK [Deprecated]: App Service Environment sh...
+6.5    dacf07fa-0eea-4486-80bc-b93fae88ac40 DEPRECATED_CHECK [Deprecated]: Connection throttling shou...
+
+
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Import-Csv .\catalog\policy_validation_report.csv | Where-Object { $_.Status -eq "VALID" -and $_.Required_Params } | Format-Table CIS_ID, Policy_ID, Azure_Name, Required_Params -AutoSize
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> 
