@@ -1,20 +1,9 @@
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Import-Csv .\catalog\policy_validation_report.csv | Group-Object Status | Select-Object Name, Count
+# 1. See how many UNIQUE built-in policies will go into your single Terraform Initiative
+(Import-Csv .\catalog\combined_l1_consolidated.csv).Count
 
-Name                              Count
-----                              -----
-VALID                               140
-Custom_Policy_Candidate_Or_Lookup    76
-Non_Policy_Control                   15
-DEPRECATED_CHECK                      2
+# 2. See full details of the 2 deprecated controls (2.7 and 6.5) + check Azure for replacements
+Import-Csv .\catalog\combined_l1_traceability_matrix.csv | Where-Object { $_.CIS_Recommendation_ID -in @("2.7","6.5") } | Format-Table Domain_Group, CIS_Recommendation_ID, Description, Policy_IDs -Wrap
+Import-Csv .\catalog\policy_validation_report.csv | Where-Object { $_.Status -eq "DEPRECATED_CHECK" } | Format-List CIS_ID, Policy_ID, Azure_Name
 
-
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Import-Csv .\catalog\policy_validation_report.csv | Where-Object { $_.Status -like "*NOT_FOUND*" -or $_.Status -in @("DEPRECATED_CHECK","NO_AUDIT_EFFECT","Mismatch_Verify_Source") } | Format-Table CIS_ID, Policy_ID, Status, Azure_Name -AutoSize
-
-CIS_ID Policy_ID                            Status           Azure_Name                                 
------- ---------                            ------           ----------                                 
-2.7    eb4d34ab-0929-491c-bbf3-61e13da19f9a DEPRECATED_CHECK [Deprecated]: App Service Environment sh...
-6.5    dacf07fa-0eea-4486-80bc-b93fae88ac40 DEPRECATED_CHECK [Deprecated]: Connection throttling shou...
-
-
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> Import-Csv .\catalog\policy_validation_report.csv | Where-Object { $_.Status -eq "VALID" -and $_.Required_Params } | Format-Table CIS_ID, Policy_ID, Azure_Name, Required_Params -AutoSize
-PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Establish-CSI-main> 
+# 3. Verify whether Required_Params / Allowed_Effects read parameters properly (sanity check)
+Import-Csv .\catalog\policy_validation_report.csv | Where-Object { $_.Policy_ID -in @("fe83a0eb-a853-422d-aac2-1bffd182c5d0", "0a075868-4c26-42ef-914c-5bc007359560") } | Format-Table CIS_ID, Policy_ID, Allowed_Effects, Required_Params -AutoSize
