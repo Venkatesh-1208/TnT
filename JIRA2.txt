@@ -1,5 +1,21 @@
 Security: Establish CIS Level 1 Combined Baseline and Validate Against the Azure Platform (Phase 1 and Phase 2)
 
+Hi [Name / Architecture Team],
+
+I've completed the Level 1 benchmark parsing across all four CIS files and validated the built-in Policy IDs against our Azure tenant. Summary so far:
+
+140 valid built-in policy mappings ready for Audit mode
+76 controls flagged in the Custom Policy / lookup candidates list
+15 non-policy controls listed in the register
+2 deprecated built-in policies identified (2.7 and 6.5) that we'll need to exclude or confirm replacements for
+
+To align the single Combined Audit Initiative with our existing Terraform pattern and deployment pipeline in the management repo (platform/ folder), could you please cross-check and confirm:
+
+The exact repo link / path for management/platform/ (and confirm if I already have access or need permissions raised).
+A good 15-minute slot to review the 3 lists and the 2 deprecated policies before I raise the Sandbox dry-run PR.
+
+Thanks in advance!"
+
 
 Added the files as attachments
 
