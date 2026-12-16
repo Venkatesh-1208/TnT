@@ -1,5 +1,23 @@
 Open questions for Read & write access to terraform for developments
 
+
+Hi [Architect Name], I inspected the de-lima project and one of its repos (lima-shd-storage), and noticed 51 repositories under de-lima. Before I apply permissions and branch policies, could you please confirm these 5 quick points:
+
+Which repos are in scope under de-lima? Since the JIRA feature mentions monorepo only (FR-16) and de-lima has 51 component repos (like lima-shd-storage), should we start with 1–2 pilot repos first, or onboard all 51? Also, are there any core/Landing Zone repos under de-lima that should be excluded?
+
+One Entra ID group or one per repo? Since project-wide Contributor access is Out of Scope (FR-01 / AC-02), we will assign permissions at the repository level. Should all approved LIMA repos share 1 LIMA Entra ID group (App-MCP-CO-ADO_PRJ_de-lima_Contributor mapped per-repo), or do we need separate Entra ID groups per repo?
+
+Repos without Checkov (FR-07 / AC-04): lima-shd-storage already has Checkov inside /.azuredevops/pipelines/deploy.yml. If some of the other 50 repos do not have Checkov yet, should I set up a central Checkov validation pipeline now and attach it to those repos, or add Checkov only to repos in scope?
+
+Pipeline Protection on /.azuredevops/*: In lima-shd-storage, deploy.yml lives inside the repo and uses $(DEVOPS-PAT-TOKEN) during PR plan. Is adding the MCP Platform approval branch policy on /.azuredevops/* enough for Q1 (until we move pipelines to a central locked repo later)?
+
+Existing MCP RUN & MCP Platform Group Names: Do we already have Entra ID groups for MCP RUN and MCP Platform approvers for de-lima, or should I create new ones following App-MCP-CO-ADO_PRJ_de-lima_<role>?
+
+Once you confirm these, I can start configuring the pilot right away without touching any existing settings. Thanks!"
+
+
+
+
 ADO Access for Setup: Who will grant MCP DevOps temporary Project/Repository Admin access on the LIMA ADO project to configure RBAC, branch policies, and the PR template?
 Target Repository & Branches: What is the exact LIMA Azure DevOps project name, repository name, and list of protected branches (e.g., main)?
 Existing Checkov Pipeline Details: What is the exact Pipeline ID and YAML file path of the existing Checkov validation pipeline inside the LIMA repo (so we can lock it under Branch Policies and protect the YAML path)?
