@@ -1,5 +1,15 @@
 Open questions for Read & write access to terraform for developments
 
+Start with on 1-2 in pilot. Make the config like we can ealy extend this to other repo’s the prefered method is to have this process automated
+
+One entra-id group per team sound more logical an simple. Else we will create a lot of groups what need to be added to omada every time.
+
+Add checkov only to the repo’s we onboard for also delegation at the moment. I would expect that RUN is also validating that checkov is active on the pipeline. I will take that up with them
+
+Lets make it simple for know assign the policy.  If there is time in the story 1. add a check if the pipeline is changed (so that this is clear in the PR 2. move to central pipeline
+
+Configuring is not the issue we need a solution what we can apply in preferable automated way. By for example provide the team what needs access and the repository lodation
+
 
 Hi [Architect Name], I inspected the de-lima project and one of its repos (lima-shd-storage), and noticed 51 repositories under de-lima. Before I apply permissions and branch policies, could you please confirm these 5 quick points:
 
