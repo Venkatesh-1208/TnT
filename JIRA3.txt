@@ -1,5 +1,9 @@
 Open questions for Read & write access to terraform for developments
 
+az login
+az ad group list --filter "startswith(displayName,'App-MCP-CO-ADO')" --query "[].displayName" -o table
+az devops security group list --organization "https://dev.azure.com/MCP-TenneT" --project "de-lima" --query "graphGroups[].{Name:displayName, Origin:origin}" -o table
+
 Start with on 1-2 in pilot. Make the config like we can ealy extend this to other repo’s the prefered method is to have this process automated
 
 One entra-id group per team sound more logical an simple. Else we will create a lot of groups what need to be added to omada every time.
