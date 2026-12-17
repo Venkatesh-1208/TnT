@@ -1,5 +1,31 @@
 Open questions for Read & write access to terraform for developments
 
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Read-write-access-main\terraform> az ad group list --filter "startswith(displayName,'App-MCP-CO-ADO')" --query "[].displayName" -o table
+--query was unexpected at this time.
+C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Read-write-access-main\terraform>  "C:\ProgramFiles (x86)\Microsoft SDKs\Azure\CLI2\wbin\\..\python.exe" -IBm azure.cli ad group list --filter startswith(displayName,'App-MCP-CO-ADO') --query [].displayName -o table
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Read-write-access-main\terraform> az devops security group list --organization "https://dev.azure.com/MCP-TenneT" --project "de-lima" --query "graphGroups[].{Name:displayName, Origin:origin}" -o table
+Preview version of extension is disabled by default for extension installation, enabled for modules without stable versions. 
+Please run 'az config set extension.dynamic_install_allow_preview=true or false' to config it specifically. 
+The command requires the extension azure-devops. It will be installed first.
+Name                                              Origin
+------------------------------------------------  --------
+Readers                                           vsts
+Project Administrators                            vsts
+de-lima Team                                      vsts
+App-MCP-CO-LZ_lima-shd_Owners-mi                  aad
+App-MCP-CO-ADO_PRJ_de-lima_Contributors           aad
+App-MCP-CO-ADO_PRJ_de-lima_Readers                aad
+Build Administrators                              vsts
+App-MCP-CO-ADO_PRJ_de-lima_Administrators         aad
+Project Valid Users                               vsts
+App-MCP-CO-ADO_PRJ_de-lima_ReleaseAdministrators  aad
+Endpoint Creators                                 vsts
+Contributors                                      vsts
+Endpoint Administrators                           vsts
+Release Administrators                            vsts
+Repo Syncer Group                                 vsts
+LIMA Alerting Team                                vsts
+
 az login
 az ad group list --filter "startswith(displayName,'App-MCP-CO-ADO')" --query "[].displayName" -o table
 az devops security group list --organization "https://dev.azure.com/MCP-TenneT" --project "de-lima" --query "graphGroups[].{Name:displayName, Origin:origin}" -o table
