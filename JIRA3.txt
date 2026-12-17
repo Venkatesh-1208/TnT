@@ -1,5 +1,19 @@
 Open questions for Read & write access to terraform for developments
 
+# 1. Find existing MCP / RUN groups in Entra ID (without '--filter' quote issue)
+az ad group list --display-name "App-MCP" --query "[].displayName" -o table
+
+# 2. List repos in de-lima (to pick your 1-2 pilot repos)
+az repos list --organization "https://dev.azure.com/MCP-TenneT" --project "de-lima" --query "[].{Name:name, Id:id}" -o table
+
+# 3. Check existing branch policies on lima-shd-storage (so we don't duplicate!)
+$repoId = az repos show --organization "https://dev.azure.com/MCP-TenneT" --project "de-lima" --repository "lima-shd-storage" --query id -o tsv
+az repos policy list --organization "https://dev.azure.com/MCP-TenneT" --project "de-lima" --repository-id $repoId -o table
+
+# 4. List pipelines in de-lima (to find Checkov Pipeline ID for lima-shd-storage)
+az pipelines list --organization "https://dev.azure.com/MCP-TenneT" --project "de-lima" --query "[].{Id:id, Name:name}" -o table
+
+
 PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Read-write-access-main\terraform> az ad group list --filter "startswith(displayName,'App-MCP-CO-ADO')" --query "[].displayName" -o table
 --query was unexpected at this time.
 C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Read-write-access-main\terraform>  "C:\ProgramFiles (x86)\Microsoft SDKs\Azure\CLI2\wbin\\..\python.exe" -IBm azure.cli ad group list --filter startswith(displayName,'App-MCP-CO-ADO') --query [].displayName -o table
