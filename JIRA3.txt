@@ -1,5 +1,8 @@
 Open questions for Read & write access to terraform for developments
 
+cd terraform
+Copy-Item terraform.tfvars.example terraform.tfvars
+
 # 1. Check if MCP RUN group already exists under MCP
 az ad group list --display-name MCP -o table | Select-String -Pattern "RUN"
 
