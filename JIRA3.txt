@@ -1,5 +1,13 @@
 Open questions for Read & write access to terraform for developments
 
+# 1. Only de-lima groups
+az ad group list --display-name App-MCP -o table | Select-String -Pattern "de-lima"
+
+# 2. Only groups with uppercase RUN
+az ad group list --display-name App-MCP -o table | Select-String -CaseSensitive -Pattern "RUN"
+
+
+
 az ad group list --display-name App-MCP -o table | Select-String -Pattern "RUN|Platform|lima|Admin"
 
 # 1. Find existing MCP / RUN groups in Entra ID (without '--filter' quote issue)
