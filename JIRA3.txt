@@ -1,5 +1,21 @@
 Open questions for Read & write access to terraform for developments
 
+# 1. Check if MCP RUN group already exists under MCP
+az ad group list --display-name MCP -o table | Select-String -Pattern "RUN"
+
+# 2. List repos in de-lima and pick your 1-2 pilot repos
+az repos list --organization "https://dev.azure.com/MCP-TenneT" --project "de-lima" -o table
+
+# 3. List pipelines in de-lima to note the Checkov Pipeline ID for your 1-2 pilot repos
+az pipelines list --organization "https://dev.azure.com/MCP-TenneT" --project "de-lima" -o table
+
+# 4. Check existing branch policies on lima-shd-storage (so we don't duplicate existing ones)
+$repoId = az repos show --organization "https://dev.azure.com/MCP-TenneT" --project "de-lima" --repository "lima-shd-storage" --query id -o tsv
+az repos policy list --organization "https://dev.azure.com/MCP-TenneT" --project "de-lima" --repository-id $repoId -o table
+
+
+
+
 PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Read-write-access-main\terraform> az ad group list --display-name App-MCP -o table | Select-String -Pattern "de-lima"
 
 2025-09-17T10:53:13Z  App-MCP-CO-ADO_PRJ_de-lima_Administrators                               False        
