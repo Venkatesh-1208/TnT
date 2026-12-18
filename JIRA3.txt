@@ -1,5 +1,90 @@
 Open questions for Read & write access to terraform for developments
 
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Read-write-access-main\terraform> az ad group list --display-name App-MCP -o table | Select-String -Pattern "de-lima"
+
+2025-09-17T10:53:13Z  App-MCP-CO-ADO_PRJ_de-lima_Administrators                               False        
+         False          e7ffd99e-7                                     2025-09-17T10:53:13Z  True          
+     S-1-12-1-3149450497-1179441750-38312597-793643297                   ADO-de-lima-Administrators
+2025-09-17T10:53:13Z  App-MCP-CO-ADO_PRJ_de-lima_Contributors                                 False        
+         False          239d5298-e                                     2025-09-17T10:53:13Z  True          
+     S-1-12-1-3412712296-1299951414-1909048212-3063567528                ADO-de-lima-Contributors
+2025-09-17T10:53:13Z  App-MCP-CO-ADO_PRJ_de-lima_Readers                                      False        
+         False          a52d2f7f-a                                     2025-09-17T10:53:13Z  True          
+     S-1-12-1-1393702952-1165060885-2985208491-461218927                 ADO-de-lima-Readers
+2026-10-21T10:26:18Z  App-MCP-CO-ADO_PRJ_de-lima_ReleaseAdministrators                        False        
+         False          f7092356-e                                     2026-10-21T10:26:18Z  True          
+     S-1-12-1-4051609047-1307256584-4123906739-196427983                 LIMA ADO Release Administrators - 
+membership managed via Omada
+2025-09-17T10:53:13Z  App-MCP-CO-LZ_lima-acc_Contributors                                     False        
+         False          App-MCP-CO-LZ_lima-acc_Contributors            2025-09-17T10:53:13Z  True          
+     S-1-12-1-734797424-1108898598-2008809398-1177344754                 Contributor access to the 
+de-lima-acc-euw landing zone resources
+2025-09-17T10:53:13Z  App-MCP-CO-LZ_lima-acc_Owners                                           False        
+         False          App-MCP-CO-LZ_lima-acc_Owners                  2025-09-17T10:53:13Z  True          
+     S-1-12-1-289573642-1199180371-1449842583-706898222                  Owner access to the 
+de-lima-acc-euw landing zone resources
+2025-09-17T10:53:24Z  App-MCP-CO-LZ_lima-acc_Owners-mi                                        False        
+         False          App-MCP-CO-LZ_lima-acc_Owners-mi               2025-09-17T10:53:24Z  True          
+     S-1-12-1-2440900503-1219439042-3164372379-238487166                 Owner access to the 
+de-lima-acc-euw landing zone resources without PIM for the managed identity
+2025-09-17T10:53:13Z  App-MCP-CO-LZ_lima-acc_Readers                                          False        
+         False          App-MCP-CO-LZ_lima-acc_Readers                 2025-09-17T10:53:13Z  True          
+     S-1-12-1-2683932477-1211277574-3165665427-3320792961                Reader access to the 
+de-lima-acc-euw landing zone resources
+2025-09-17T10:53:35Z  App-MCP-CO-LZ_lima-prd_Contributors                                     False        
+         False          App-MCP-CO-LZ_lima-prd_Contributors            2025-09-17T10:53:35Z  True          
+     S-1-12-1-1255727917-1100827201-218144649-1581457623                 Contributor access to the 
+de-lima-prd-euw landing zone resources
+2025-09-17T10:53:13Z  App-MCP-CO-LZ_lima-prd_Owners                                           False        
+         False          App-MCP-CO-LZ_lima-prd_Owners                  2025-09-17T10:53:13Z  True          
+     S-1-12-1-3324910868-1102121332-2669288117-2195053922                Owner access to the 
+de-lima-prd-euw landing zone resources
+2025-09-17T10:53:13Z  App-MCP-CO-LZ_lima-prd_Owners-mi                                        False        
+         False          App-MCP-CO-LZ_lima-prd_Owners-mi               2025-09-17T10:53:13Z  True          
+     S-1-12-1-4114150362-1196539522-1233147522-2593501384                Owner access to the 
+de-lima-prd-euw landing zone resources without PIM for the managed identity
+2025-09-17T10:53:17Z  App-MCP-CO-LZ_lima-prd_Readers                                          False        
+         False          App-MCP-CO-LZ_lima-prd_Readers                 2025-09-17T10:53:17Z  True          
+     S-1-12-1-3049069927-1219327126-3127256755-3683022780                Reader access to the 
+de-lima-prd-euw landing zone resources
+2025-09-17T17:48:40Z  App-MCP-CO-LZ_lima-shd_Contributors                                     False        
+         False          App-MCP-CO-LZ_lima-shd_Contributors            2025-09-17T17:48:40Z  True          
+     S-1-12-1-3874466624-1117942705-2098079382-3767251547                Contributor access to the 
+de-lima-shd-euw landing zone resources
+2025-09-17T17:48:40Z  App-MCP-CO-LZ_lima-shd_Owners                                           False        
+         False          App-MCP-CO-LZ_lima-shd_Owners                  2025-09-17T17:48:40Z  True          
+     S-1-12-1-2067924383-1206023699-3318557364-2156946856                Owner access to the 
+de-lima-shd-euw landing zone resources
+2025-09-17T17:48:40Z  App-MCP-CO-LZ_lima-shd_Owners-mi                                        False        
+         False          App-MCP-CO-LZ_lima-shd_Owners-mi               2025-09-17T17:48:40Z  True          
+     S-1-12-1-4062823733-1160892091-3457610683-4162361566                Owner access to the 
+de-lima-shd-euw landing zone resources without PIM for the managed identity
+2025-09-17T17:48:40Z  App-MCP-CO-LZ_lima-shd_Readers                                          False        
+         False          App-MCP-CO-LZ_lima-shd_Readers                 2025-09-17T17:48:40Z  True          
+     S-1-12-1-1517433218-1156192207-3697939606-1791735332                Reader access to the 
+de-lima-shd-euw landing zone resources
+2025-09-17T17:48:40Z  App-MCP-CO-LZ_lima-tst_Contributors                                     False        
+         False          App-MCP-CO-LZ_lima-tst_Contributors            2025-09-17T17:48:40Z  True          
+     S-1-12-1-3785730722-1313755798-3638593727-3156391357                Contributor access to the 
+de-lima-tst-euw landing zone resources
+2025-09-17T17:48:40Z  App-MCP-CO-LZ_lima-tst_Owners                                           False        
+         False          App-MCP-CO-LZ_lima-tst_Owners                  2025-09-17T17:48:40Z  True          
+     S-1-12-1-3581242500-1075990667-2729145276-3585133477                Owner access to the 
+de-lima-tst-euw landing zone resources
+2025-09-17T17:48:40Z  App-MCP-CO-LZ_lima-tst_Owners-mi                                        False        
+         False          App-MCP-CO-LZ_lima-tst_Owners-mi               2025-09-17T17:48:40Z  True          
+     S-1-12-1-2927614388-1106541387-3655664801-4161951576                Owner access to the 
+de-lima-tst-euw landing zone resources without PIM for the managed identity
+2025-09-17T17:48:40Z  App-MCP-CO-LZ_lima-tst_Readers                                          False        
+         False          App-MCP-CO-LZ_lima-tst_Readers                 2025-09-17T17:48:40Z  True          
+     S-1-12-1-731466534-1078598031-3204551819-44413718                   Reader access to the 
+de-lima-tst-euw landing zone resources
+
+
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Read-write-access-main\terraform> az ad group list --display-name App-MCP -o table | Select-String -CaseSensitive -Pattern "RUN"
+PS C:\Users\vedevire\OneDrive - Capgemini\Desktop\TennetRepo\Read-write-access-main\terraform> 
+
+
 # 1. Only de-lima groups
 az ad group list --display-name App-MCP -o table | Select-String -Pattern "de-lima"
 
