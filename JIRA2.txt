@@ -1,5 +1,9 @@
 Security: Establish CIS Level 1 Combined Baseline and Validate Against the Azure Platform (Phase 1 and Phase 2)
 
+Repo is here https://dev.azure.com/MCP-TenneT/cf-platform/_git/foundation_management?path=/config/policyDefinition_setsConnect Azure DevOps to update for defining the set/initiative
+
+And assignmetn can be done here https://dev.azure.com/MCP-TenneT/cf-platform/_git/foundation_management?path=/config/policies/assignments.yamlConnect Azure DevOps to update 
+
 Hi [Name / Architecture Team],
 
 I've completed the Level 1 benchmark parsing across all four CIS files and validated the built-in Policy IDs against our Azure tenant. Summary so far:
