@@ -1,5 +1,7 @@
 Open questions for Read & write access to terraform for developments
 
+I checked de-lima and Entra ID and didn't see an MCP RUN group yet. Does MCP RUN already have an Entra ID group (under another name), or should I create App-MCP-CO-ADO_PRJ_de-lima_RUN_Approvers (or an ADO-only group inside de-lima)?"
+
 cd terraform
 Copy-Item terraform.tfvars.example terraform.tfvars
 
