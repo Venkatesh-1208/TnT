@@ -1,5 +1,7 @@
 Open questions for Read & write access to terraform for developments
 
+az ad group list --display-name App-MCP -o table | Select-String -Pattern "RUN|Platform|lima|Admin"
+
 # 1. Find existing MCP / RUN groups in Entra ID (without '--filter' quote issue)
 az ad group list --display-name "App-MCP" --query "[].displayName" -o table
 
